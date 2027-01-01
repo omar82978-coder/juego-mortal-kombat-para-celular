@@ -93,6 +93,7 @@ body:not(.play) #pad,body:not(.play) #hud,body:not(.play) #pauseB,body:not(.play
 #box strong{display:block;font-family:"Bowlby One","Arial Black",sans-serif;font-weight:400;font-size:22px;line-height:1.1;color:var(--brass);margin-bottom:6px}#box p{margin:0 0 14px;font-size:20px;line-height:1.3;max-width:60ch;min-height:2.6em}
 #caps{background:var(--red)}#caps h2{margin:0 0 6px;font-size:32px;line-height:1.05}#caps p{margin:0 0 14px;max-width:52ch}#clist{display:grid;gap:8px;margin-bottom:16px}
 .cap{display:block;width:100%;text-align:left;background:var(--wine);border-radius:8px;padding:11px 16px;min-height:50px;font-weight:700;font-size:20px;line-height:1.15}.cap span{display:block;font-weight:500;font-size:16px;color:#f0c9b0}.cap:disabled{opacity:.5;cursor:default}
+#hud.h~#msg{top:max(38%,160px)}
 #goal{position:absolute;top:124px;left:50%;transform:translateX(-50%);background:var(--wine);border-radius:8px;padding:3px 12px;font-weight:700;white-space:nowrap}#goal:empty{display:none}#hud.h .pip{display:none}
 /* sala */
 #room{background:var(--red)}#room>div{margin:auto 0;max-width:560px}#room h2{margin:0 0 6px;font-size:32px;line-height:1.05}#room p{margin:0 0 12px;font-size:19px}
@@ -114,7 +115,7 @@ body:not(.play) #pad,body:not(.play) #hud,body:not(.play) #pauseB,body:not(.play
   <div class="row"><button class="btn a" id="bH">Historia</button><button class="btn" id="bT">Torneo</button><button class="btn" id="bV">Combate libre</button><button class="btn" id="bE">Entrenar</button><button class="btn a" id="bO">Jugar con un amigo</button></div>
   <div class="row"><div class="seg" id="dif" role="group" aria-label="Dificultad"><button>Fácil</button><button>Normal</button><button>Difícil</button></div><button class="btn" id="bM">Movimientos</button></div></section>
  <section class="scr" id="pick"><h2 id="pt">Elige tu luchador</h2><div id="cards"></div><div class="row"><button class="btn" id="bBack">Volver</button><button class="btn" id="bGo">Pelear</button></div></section>
- <section class="scr" id="caps"><h2>El reto de cada año</h2><p>Una cartera, un entrenador que nadie conoce y una campana que no perdona.</p><div id="clist"></div><div class="row"><button class="btn" id="cBack">Volver</button></div></section>
+ <section class="scr" id="caps"><h2>La última campana</h2><p>Una historia triste sobre una cartera, su maestro y una noche de tifón. Algunos personajes mueren.</p><div id="clist"></div><div class="row"><button class="btn" id="cBack">Volver</button></div></section>
  <section class="scr" id="talk"><div id="box"><strong id="tn"></strong><p id="tt" aria-live="polite"></p><div class="row"><button class="btn a" id="tGo">Seguir</button><button class="btn" id="tSkip">Saltar diálogo</button></div></div></section>
  <section class="scr" id="room"><div><h2 id="rh"></h2><p id="rs" aria-live="polite"></p><div id="rHost"><div id="code"></div><div class="row"><button class="btn" id="rShare">Mandar por WhatsApp</button><button class="btn" id="rCopy">Copiar link</button></div>
   <form id="rForm"><label for="join">¿Tu amigo ya abrió una sala? Escribe su código</label><div class="row"><input id="join" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="rGo">Entrar</button></div></form></div>
@@ -175,7 +176,11 @@ function hiss(fr,len,v,at=0,q=1){if(!A||mute)return;const t=at||A.currentTime,s=
 const bell=(v=.5)=>[1,2.4,2.98,4.1,5.4].forEach((k,i)=>tone(196*k,194*k,2.4/(i*.6+1),v/(i+1.4)));
 const S={whoosh:()=>hiss(900,.12,.25),hit:()=>{hiss(1400,.1,.9);tone(190,60,.13,.7)},heavy:()=>{hiss(700,.22,1.2);tone(150,34,.3,1)},block:()=>{tone(520,300,.07,.3,'square');hiss(2600,.05,.4)},cast:()=>{tone(240,880,.2,.25,'sawtooth');hiss(1800,.22,.3)},boom:()=>{hiss(260,.6,1.5);tone(90,26,.6,1)},jump:()=>tone(180,330,.1,.15),tick:()=>tone(660,660,.05,.2,'triangle')};
 const bass=[0,0,12,0,1,0,8,7,0,0,12,0,10,8,7,5],lead=[24,0,0,27,0,25,0,0,24,0,0,20,0,19,20,0];
-function music(){if(!A||mute||!mus||A.state!='running')return;const q=.13;if(nxt<A.currentTime)nxt=A.currentTime+.05;while(nxt<A.currentTime+.18){const i=stp%16,bar=floor(stp/16)%4,tr=bar==3?-2:0,hz=n=>55*2**((n+tr)/12);
+const sad=[[0,7,12,15,19,15],[-4,3,8,12,15,12],[3,10,15,19,22,19],[-2,5,10,14,17,14]];
+function slow(){const q=mus==2?.42:.3;if(nxt<A.currentTime)nxt=A.currentTime+.05;while(nxt<A.currentTime+.18){const i=stp%6,c=sad[floor(stp/12)%4],hz=n=>110*2**(n/12);
+ if(mus==2){tone(hz(c[i]),hz(c[i])*.998,1.5,.1,'triangle',nxt);if(i==0)tone(hz(c[0]-12),hz(c[0]-12),2.6,.13,'sine',nxt);if(stp%12==9)tone(hz(c[3]+12),hz(c[3]+12),1.8,.045,'sine',nxt)}
+ else{if(i%3==0)tone(hz([0,0,1,0][floor(stp/6)%4]-12),hz(-13),.8,.2,'sawtooth',nxt);if(i==0||i==1)tone(70,34,.3,.5,'sine',nxt);if(i==4)hiss(420,.9,.16,nxt)}nxt+=q;stp++}}
+function music(){if(!A||mute||!mus||A.state!='running')return;if(mus>1){slow();return}const q=.13;if(nxt<A.currentTime)nxt=A.currentTime+.05;while(nxt<A.currentTime+.18){const i=stp%16,bar=floor(stp/16)%4,tr=bar==3?-2:0,hz=n=>55*2**((n+tr)/12);
  if(i%2==0||i%7==3)tone(hz(bass[i]),hz(bass[i]),.14,.2,'sawtooth',nxt);if([0,6,8,11].includes(i))tone(120,38,.14,.55,'sine',nxt);if(i==4||i==12)hiss(1500,.1,.35,nxt);if(i%2)hiss(7000,.03,.13,nxt);if(bar%2&&lead[i])tone(hz(lead[i]),hz(lead[i]),.16,.08,'triangle',nxt);nxt+=q;stp++}}
 /* ---------- estado ---------- */
 let W,H,sc,vw,vh,cam=0,shake=0,stop=0,flash=0,parts=[],ents=[],f=[],G=null,paused=true,tick=0;
@@ -282,7 +287,7 @@ function think(a){const o=f[1-a.i],I=a.in,q=a.ai,lv=sv.dif,d=abs(o.x-a.x),tw=o.x
  else if(r<.62)I[tw]=true;else if(r<.84)press(a,'s');else if(r<.92){I.d=true;press(a,'s')}}
 /* ---------- partida ---------- */
 function say(t,s=''){$('msg').textContent=t;if(s){const e=document.createElement('small');e.textContent=s;$('msg').append(e)}}
-function begin(mode,you,foe,lad,stage=foe){G={mode,you,foe,lad,round:1,wins:[0,0]};stop=0;tick=0;shake=0;flash=0;buildStage(stage);newRound();show('');mus=1;paused=false}
+function begin(mode,you,foe,lad,stage=foe){WX='';YG=false;G={mode,you,foe,lad,round:1,wins:[0,0]};stop=0;tick=0;shake=0;flash=0;buildStage(stage);newRound();show('');mus=1;paused=false}
 function newRound(){$('app').classList.remove('ent');$('hud').classList.toggle('h',G.mode=='H');f=[mk(G.you,0),mk(G.foe,1)];if(G.me)f.forEach((a,i)=>a.me=G.me[i]);ents=[];parts=[];G.ph=G.round==1&&'TVO'.includes(G.mode)?'entry':'intro';G.sp=-1;$('bub').className='';G.t=0;G.clock=60;G.cine=G.fin=null;G.sup=null;cam=0;resetIn();[0,1].forEach(i=>{$('n'+i).textContent=f[i].c.n+(G.mode=='O'&&i==NET.me?' (tú)':'');$('w'+i+'0').classList.toggle('on',G.wins[i]>0);$('w'+i+'1').classList.toggle('on',G.wins[i]>1)})}
 function startFin(a,d){G.ph='fin';G.t=0;G.fin={a,d};a.vx=d.vx=0;d.y=0;d.x=clamp(a.x+a.dir*125,-370,370);a.x=d.x-a.dir*125;set(a,'cine');set(d,'cine');ents=[];say(a.c.fin);S.cast();mus=0}
 function step(){tick++;if(shake>0)shake*=.86;if(flash>0)flash-=.04;
@@ -294,11 +299,12 @@ function step(){tick++;if(shake>0)shake*=.86;if(flash>0)flash-=.04;
  else if(ph=='fight'){if(G.t==40&&$('msg').textContent)say('');if(G.mode!='E'&&G.t%60==0)G.clock--;
   if(G.mode=='E')f.forEach(z=>{if(z.st=='idle'&&z.t>40)z.hp=min(100,z.hp+2);z.hp=max(1,z.hp)});
   const ru=G.ru,obj=ru&&ru.n&&ru.k!='time';if(obj&&!G.cine){b.hp=max(1,b.hp);if(G.cnt>=ru.n&&a.hp>0){G.won=0;G.ph='ko';G.t=0;say('¡Eso es!');bell(.3);f.forEach(z=>z.in===In||(z.in={}));return}}
+  if(ru&&ru.k=='fall'&&b.hp<100)b.hp=clamp(b.hp+.3,20,100);
   const dead=f.find(z=>z.hp<=0);
-  if(!G.cine&&(dead||G.clock<=0)){const wi=dead?1-dead.i:ru&&ru.k=='time'?0:obj?1:a.hp==b.hp?0:a.hp>b.hp?0:1,lo=f[1-wi];G.won=wi;lo.hp=dead?0:lo.hp;
-   if(dead&&(ru?ru.last&&!wi:G.wins[wi]==1)){G.ph='last';G.t=0;bell();say('¡Último golpe!',wi!=ME()?'':'Acércate y toca Poder')}else{G.ph='ko';G.t=0;say(dead?'¡Al suelo!':'¡Tiempo!');if(dead){bell(.3);stop=16}}}}
+  if(!G.cine&&(dead||G.clock<=0)){const wi=dead?1-dead.i:ru&&ru.k=='time'?0:obj||ru&&ru.k=='fall'?1:a.hp==b.hp?0:a.hp>b.hp?0:1,lo=f[1-wi];G.won=wi;lo.hp=dead?0:lo.hp;
+   if(dead&&(ru?ru.last&&!wi:G.wins[wi]==1)){G.ph='last';G.t=0;bell();say('¡Último golpe!',wi!=ME()?'':'Acércate y toca Poder')}else{G.ph='ko';G.t=0;say(ru&&(ru.q||ru.k=='fall')?'':dead?'¡Al suelo!':'¡Tiempo!');if(dead){bell(.3);stop=16}}}}
  else if(ph=='last'){const l=f[1-G.won];if(l.y>=0&&['idle','hit','walk','crouch','block','atk'].includes(l.st))set(l,'groggy');if(G.t>330)fall(f[G.won],l)}
- else if(ph=='ko'){const w=f[G.won];if(G.t==2&&$('msg').textContent.startsWith('¡Último'))say('');if(G.t==50&&w.y>=0)set(w,'win');if(G.t==150){endRound();return}}
+ else if(ph=='ko'){const w=f[G.won];if(G.t==2&&$('msg').textContent.startsWith('¡Último'))say('');if(G.t==50&&w.y>=0&&!(G.ru&&(G.ru.q||G.ru.k=='fall')))set(w,'win');if(G.t==150){endRound();return}}
  else if(ph=='fin'){finStep();if(G.t==230){endRound();return}}
  if(G.cine){const z=G.cine,{a,d}=z;z.t++;d.x=lerp(d.x,clamp(a.x+a.dir*62,-400,400),.3);if(z.t>=24&&z.t<=78&&(z.t-24)%9==0){const h=3.6*a.c.pw*(a.i&&cpu()?[.7,.95,1.15][sv.dif]:1);d.hp-=h;d.cb++;d.cbd+=h;d.cbs=80;d.fl=5;S.hit();shake=5;burst(d.x,-40-R()*80,a.c.el,12,7);parts.push({x:d.x,y:-40-R()*80,ring:1,l:12,m:12,r:38,c:a.c.el[1]});z.k=!z.k}
   if(z.t==86)S.whoosh();
@@ -350,7 +356,7 @@ function cineDraw(){const{a,d,t}=G.cine,e=a.c.el,k=min(1,t/16),q=min(k,clamp((10
  if(a.id==7){const P4=[[0,0],[62,-58],[-46,-92],[40,-6]],D=[[0,-8,0],[112,-96,-1.15],[-88,-158,2.3],[78,-16,-.5]],i=max(0,n-1),A=P4[i%4],B=P4[(i+1)%4],z=t<24?0:t<87?u:1;D.forEach(([dx,dy,g],j)=>{const hit=j==i%4?pulse:0;drum(x+dx*s,lerp(160,dy,k)+(j?0:hit*5),g*s,(1+hit*.16)*q+.01)});foe(lerp(A[0],B[0],z)*s,lerp(A[1],B[1],z)-sin(z*PI)*26,t*.2*s);X.globalAlpha=q;for(let j=0;j<n+2;j++){const g=(t*1.7+j*31)%130,nx=x+(j%2?1:-1)*(70+j*11)+sin(t*.1+j)*8,ny=-40-g;X.globalAlpha=q*(1-g/140);X.save();X.translate(nx,ny);X.rotate(sin(t*.1+j)*.3);X.lineWidth=5;X.strokeStyle=e[j%2];X.beginPath();X.moveTo(6,0);X.lineTo(6,-26);X.quadraticCurveTo(10,-17,18,-17);X.stroke();X.fillStyle=e[j%2];X.beginPath();X.ellipse(0,1,8,6,-.3,0,TAU);X.fill();X.restore()}X.globalAlpha=1}
  if(top)me()}
 /* ---------- dibujo ---------- */
-function paper(x,y,s,c=X){c.save();c.translate(x,y);c.scale(s,s);c.lineWidth=3;c.strokeStyle=OUT;c.fillStyle='#ffb347';c.beginPath();c.ellipse(0,0,18,23,0,0,TAU);c.fill();c.fillStyle='#fff2c4';c.beginPath();c.ellipse(0,2,9,15,0,0,TAU);c.fill();c.lineWidth=1.5;c.strokeStyle='#b8641c';for(const k of[-11,-4,4,11]){c.beginPath();c.ellipse(0,k,18*Math.sqrt(1-k*k/530),3,0,0,PI);c.stroke()}c.lineWidth=3;c.strokeStyle=OUT;c.beginPath();c.ellipse(0,0,18,23,0,0,TAU);c.stroke();c.fillStyle='#7a2b1c';c.fillRect(-8,-27,16,6);c.strokeRect(-8,-27,16,6);c.fillRect(-7,21,14,5);c.strokeRect(-7,21,14,5);c.restore()}
+function paper(x,y,s,c=X,off=false){c.save();c.translate(x,y);c.scale(s,s);c.lineWidth=3;c.strokeStyle=OUT;c.fillStyle=off?'#d8b48c':'#ffb347';c.beginPath();c.ellipse(0,0,18,23,0,0,TAU);c.fill();c.fillStyle=off?'#e6cda8':'#fff2c4';c.beginPath();c.ellipse(0,2,9,15,0,0,TAU);c.fill();c.lineWidth=1.5;c.strokeStyle='#b8641c';for(const k of[-11,-4,4,11]){c.beginPath();c.ellipse(0,k,18*Math.sqrt(1-k*k/530),3,0,0,PI);c.stroke()}c.lineWidth=3;c.strokeStyle=OUT;c.beginPath();c.ellipse(0,0,18,23,0,0,TAU);c.stroke();c.fillStyle='#7a2b1c';c.fillRect(-8,-27,16,6);c.strokeRect(-8,-27,16,6);c.fillRect(-7,21,14,5);c.strokeRect(-7,21,14,5);c.restore()}
 const ci=(x,y,r,c)=>{X.fillStyle=c;X.beginPath();X.arc(x,y,max(0,r),0,TAU);X.fill()},bx=(x,y,w,h)=>{X.beginPath();X.rect(x,y,w,h);X.fill();X.stroke()};
 function bellShape(x,y,s,c=X){c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.moveTo(-46,0);c.quadraticCurveTo(-32,-14,-30,-50);c.quadraticCurveTo(-26,-92,0,-94);c.quadraticCurveTo(26,-92,30,-50);c.quadraticCurveTo(32,-14,46,0);c.closePath();c.fillStyle='#d99a2b';c.fill();c.save();c.clip();c.fillStyle='#9a5f1c';c.fillRect(8,-100,50,110);c.fillStyle='#ffdf8c';c.fillRect(-22,-90,7,70);c.restore();c.lineWidth=4;c.strokeStyle=OUT;c.stroke();c.beginPath();c.moveTo(-34,-16);c.lineTo(34,-16);c.stroke();c.restore()}
 function ik(ax,ay,bx,by,l,s){let dx=bx-ax,dy=by-ay,d=hypot(dx,dy)||1;const m=l*2-.5;if(d>m){bx=ax+dx/d*m;by=ay+dy/d*m;dx=bx-ax;dy=by-ay;d=m}const h=Math.sqrt(max(0,l*l-d*d/4))*s;return[ax+dx/2-dy/d*h,ay+dy/2+dx/d*h,bx,by]}
@@ -374,41 +380,45 @@ function body(c,id,p,t,fl,hurt){const K=F[id],[hx,hh,ln,a,b,q,r,fx,fy,gx,gy]=p,h
  if(id==0){c.fillStyle=col('#5b3a26');c.fillRect(-9,-38,40,50);c.fillStyle=col('#ffcf5c');c.fillRect(-9,-38,5,5)}if(id==1){c.fillStyle=col('#31c9e8');c.fillRect(-2,-50,7,60);c.fillStyle=col('#d99a2b');c.fillRect(-30,-54,60,9)}if(id==3){c.fillStyle=col('#fff6d0');c.fillRect(-30,-24,60,7);c.fillStyle=OUT;c.fillRect(6,-50,2,60)}if(id==5){c.fillStyle=col('#fff3dc');c.fillRect(-30,-22,60,5);c.fillStyle=OUT;c.fillRect(7,-50,2,60);c.strokeStyle=col('#8a5a34');c.lineWidth=6;c.beginPath();c.moveTo(16,-52);c.lineTo(-20,2);c.stroke()}if(id==6){c.fillStyle=col('#e9e2d0');c.beginPath();c.moveTo(0,-54);c.lineTo(18,-54);c.lineTo(8,-24);c.fill();c.fillStyle=OUT;c.fillRect(7,-26,2,34)}if(id==7){c.fillStyle=col('#ff5d8f');c.fillRect(-30,-18,60,9);c.fillStyle=col('#3d2a63');c.beginPath();c.moveTo(2,-54);c.lineTo(20,-54);c.lineTo(11,-36);c.fill();c.beginPath();c.arc(-6,-32,4,0,TAU);c.fill()}if(id==4){c.fillStyle=col('#d99a2b');for(let i=0;i<4;i++)c.fillRect(6,-42+i*12,6,6)}c.restore();
  c.beginPath();c.roundRect(-sw*.78,-1,sw*1.56,9,3);d(0,id==4?'#d99a2b':'#2b1a20',2);
  if(id==2)for(let i=-2;i<3;i++){c.beginPath();c.ellipse(i*9,16,6,15,-i*.22,0,TAU);d(0,i%2?'#4f7a3a':'#35552f',2)}c.restore();
+ const mouth=()=>{if(MOOD=='s'||MOOD=='l'){c.moveTo(5,10);c.quadraticCurveTo(8,6,11,10)}else if(MOOD=='o')c.ellipse(8,9,2.4,3,0,0,TAU);else if(MOOD=='f'){c.moveTo(4,7);c.quadraticCurveTo(8,12,12,6)}else if(MOOD=='e'){c.moveTo(4,10);c.lineTo(11,8)}else{c.moveTo(5,8);c.lineTo(11,hurt?10:7)}},tear=(x,y)=>{if(MOOD!='l')return;for(const o of[0,30]){const z=((t+o)%60)/60;c.globalAlpha=1-z*.6;c.fillStyle='#8fdcff';c.beginPath();c.ellipse(x+z*2,y+z*16,2.1,3.2,0,0,TAU);c.fill();c.globalAlpha=1}};
  /* cabeza */
  c.save();c.translate(sx+sin(ln)*16+2,sy-cos(ln)*17);c.rotate(ln*.5+(hurt?-.25:0));
- if(id==1){C(0,-3,18,'#c98a34');C(7,-3,11,'#0e4b5c');c.fillStyle=col('#dffaff');c.beginPath();c.ellipse(10,-5,4,6,.2,0,TAU);c.fill();c.beginPath();c.roundRect(-7,-25,11,6,2);d(0,'#8a5a1c',2)}
- else if(id==4){c.save();c.translate(0,15);bellShape(0,0,.46,c);c.restore();c.fillStyle='#1d0710';c.fillRect(-1,-9,15,7);c.fillStyle=col('#fff3dc');c.fillRect(7,-7,5,3)}
- else if(id>4)anime(c,id,K,t,hurt,d,C,col);
+ if(id==1){C(0,-3,18,'#c98a34');C(7,-3,11,'#0e4b5c');c.fillStyle=col('#dffaff');c.beginPath();c.ellipse(10,-5,4,6,.2,0,TAU);c.fill();if(MOOD=='s'||MOOD=='l'){c.fillStyle='#0b3a48';c.beginPath();c.ellipse(8,-10,10,5.5,-.25,0,TAU);c.fill()}if(MOOD=='e'){c.fillStyle='#0b3a48';c.beginPath();c.ellipse(9,-11,10,5,.4,0,TAU);c.fill()}tear(13,2);c.beginPath();c.roundRect(-7,-25,11,6,2);d(0,'#8a5a1c',2)}
+ else if(id==4&&!YG){c.save();c.translate(0,15);bellShape(0,0,.46,c);c.restore();c.fillStyle='#1d0710';c.fillRect(-1,-9,15,7);c.fillStyle=col('#fff3dc');if(MOOD=='s'||MOOD=='l'){c.beginPath();c.moveTo(6,-4);c.lineTo(13,-3);c.lineTo(13,-5.5);c.lineTo(8,-6);c.fill()}else if(MOOD=='o')c.fillRect(7,-8.5,5,6);else if(MOOD=='e'){c.beginPath();c.moveTo(5,-8);c.lineTo(13,-4);c.lineTo(6,-3.5);c.fill()}else c.fillRect(7,-7,5,3);tear(9,-2)}
+ else if(id>4||id==4)anime(c,id,K,t,hurt,d,C,col,mouth,tear);
  else{if(id==2)for(let i=0;i<7;i++){c.save();c.rotate(-2.9+i*.42+sin(t*.06+i)*.04);c.beginPath();c.ellipse(17,0,12,7,0,0,TAU);d(0,i%2?'#e0457c':'#b02a5b',2);c.restore()}
   if(id==0){c.beginPath();c.moveTo(-10,-10);c.quadraticCurveTo(-34+WD*.5,-14,-30+WD*.9,14+sin(t*.09)*3-abs(WD)*.6);c.quadraticCurveTo(-22,4,-8,4);c.closePath();d(0,'#e2541d')}
   c.beginPath();c.ellipse(0,0,13,15,0,0,TAU);d(0,K.skin);
-  if(BL&&!hurt){c.fillStyle=OUT;c.fillRect(4,-1,8,2.5)}else{c.fillStyle='#fff';c.fillRect(4,-4,8,hurt?2:5);c.fillStyle=OUT;c.fillRect(8,-4,3,hurt?2:5)}c.lineWidth=3;c.strokeStyle=OUT;c.beginPath();c.moveTo(2,-9);c.lineTo(12,-5);c.stroke();c.lineWidth=2;c.beginPath();c.moveTo(5,8);c.lineTo(11,hurt?10:7);c.stroke();
+  if(BL&&!hurt){c.fillStyle=OUT;c.fillRect(4,-1,8,2.5)}else{const eh=hurt?2:MOOD=='o'?7:MOOD=='s'||MOOD=='l'?3.5:5,ey=MOOD=='o'?-5:MOOD=='s'||MOOD=='l'?-2.5:-4;c.fillStyle='#fff';c.fillRect(4,ey,8,eh);c.fillStyle=OUT;c.fillRect(8,ey,3,eh)}c.lineWidth=3;c.strokeStyle=OUT;c.beginPath();if(MOOD=='s'||MOOD=='l'){c.moveTo(2,-5);c.lineTo(12,-9)}else if(MOOD=='o'||MOOD=='f'){c.moveTo(2,-10);c.quadraticCurveTo(7,-13,12,-10)}else{c.moveTo(2,-9);c.lineTo(12,-5)}c.stroke();c.lineWidth=2;c.beginPath();mouth();c.stroke();tear(7,2);
   if(id==0){c.beginPath();c.moveTo(-13,-3);c.quadraticCurveTo(-12,-19,3,-18);c.quadraticCurveTo(12,-17,12,-10);c.quadraticCurveTo(0,-12,-6,-2);c.closePath();d(0,'#e2541d')}
   if(id==2){c.beginPath();c.ellipse(-2,-13,11,5,-.2,0,TAU);d(0,'#4f7a3a',2)}
   if(id==3){c.beginPath();c.moveTo(-15,-5);c.quadraticCurveTo(-14,-22,2,-21);c.quadraticCurveTo(13,-20,14,-9);c.lineTo(22,-7);c.lineTo(20,-4);c.closePath();d(0,'#33406b');C(9,-15,5,'#ffe94a',2)}}
  c.restore();
  limb(c,sx+7,sy+5,fa,13*bw,11*bw,id==2?sk:A1,id==3||id>4?A1:sk);hand(fa);if(id==7)stick(fa,-.55);if(id==6){const x=fa[2],y=fa[3],q=sin(t*.09)*3;c.lineCap='round';for(const[w,k]of[[9,OUT],[5,col('#7a4a2b')]]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.moveTo(x-16,y+8);c.lineTo(x+34,y-16);c.stroke()}c.globalAlpha=.22;c.fillStyle='#ffb347';c.beginPath();c.arc(x+34+q,y+8,30,0,TAU);c.fill();c.globalAlpha=1;paper(x+34+q,y+8,.72,c)}
  return{f:[fa[2],fa[3]],b:[ba[2],ba[3]],ff:[fl2[2],fl2[3]],bf:[bl[2],bl[3]]}}
+const shc={};
 /* cabezas de estilo anime: ojo grande, mechones con volumen */
-function anime(c,id,K,t,hurt,d,C,col){const w=sin(t*.09)*3+WD*.7,lock=(k,...p)=>{c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=4)c.quadraticCurveTo(p[i],p[i+1],p[i+2],p[i+3]);c.closePath();d(0,k,2.5)};
+function anime(c,id,K,t,hurt,d,C,col,mouth,tear){const w=sin(t*.09)*3+WD*.7,lock=(k,...p)=>{c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=4)c.quadraticCurveTo(p[i],p[i+1],p[i+2],p[i+3]);c.closePath();d(0,k,2.5)};
  if(id==5)lock('#dfe9f2',-4,-20,-24,-22,-38+w,-10,-27,-9,-34+w,3,-24,1,-27+w,14,-16,12,-6,8);
  if(id==7){C(-17,-15,14,'#e8472f',2.5);C(-23,-4,8,'#e8472f',2.5)}
- if(id==6)lock('#e9e6de',-6,-8,-24,-4,-26+w,16,-16,8,-6,8);
+ if(id==6)lock(YG?'#2a2230':'#e9e6de',-6,-8,-24,-4,-26+w,16,-16,8,-6,8);
  c.beginPath();c.moveTo(-13,-4);c.quadraticCurveTo(-13,-17,1,-17);c.quadraticCurveTo(14,-16,14,-3);c.quadraticCurveTo(14,8,7,14);c.quadraticCurveTo(-4,15,-10,7);c.closePath();d(0,K.skin);
  if(hurt){c.strokeStyle=OUT;c.lineWidth=2.6;c.beginPath();c.moveTo(4,-5);c.lineTo(11,-1);c.lineTo(4,3);c.stroke()}
  else if(BL){c.strokeStyle=OUT;c.lineWidth=2.8;c.beginPath();c.moveTo(3,0);c.quadraticCurveTo(8,4,13,0);c.stroke()}
- else{const h=id==6?4.2:6.6;c.fillStyle='#fff';c.beginPath();c.ellipse(7.5,-1,4.6,h,0,0,TAU);c.fill();c.fillStyle=col(K.eye);c.beginPath();c.ellipse(8.8,-.6,3.2,h*.82,0,0,TAU);c.fill();c.fillStyle=OUT;c.beginPath();c.ellipse(9.2,0,1.6,h*.5,0,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(8,-3,1.4,0,TAU);c.fill();c.strokeStyle=OUT;c.lineWidth=2.8;c.beginPath();c.moveTo(2,-h+1);c.quadraticCurveTo(7,-h-3,13,-h+1);c.stroke()}
- c.strokeStyle=OUT;c.lineWidth=1.8;c.beginPath();if(hurt)c.ellipse(8,9,2.5,2,0,0,TAU);else{c.moveTo(6,9);c.quadraticCurveTo(9,id==7?12:9,12,8)}c.stroke();
+ else{const h=(id==6&&!YG?4.2:6.6)*(MOOD=='o'?1.18:MOOD=='s'||MOOD=='l'?.82:1);c.fillStyle='#fff';c.beginPath();c.ellipse(7.5,-1,4.6,h,0,0,TAU);c.fill();c.fillStyle=col(K.eye);c.beginPath();c.ellipse(8.8,-.6,3.2,h*.82,0,0,TAU);c.fill();c.fillStyle=OUT;c.beginPath();c.ellipse(9.2,0,1.6,h*.5,0,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(8,-3,1.4,0,TAU);c.fill();c.strokeStyle=OUT;c.lineWidth=2.8;c.beginPath();c.moveTo(2,-h+1);c.quadraticCurveTo(7,-h-3,13,-h+1);c.stroke();if(MOOD){c.lineWidth=2.4;c.beginPath();if(MOOD=='s'||MOOD=='l'){c.moveTo(2,-h-3);c.lineTo(11,-h-7)}else if(MOOD=='e'){c.moveTo(1,-h-7);c.lineTo(12,-h-2)}else{c.moveTo(2,-h-6);c.quadraticCurveTo(7,-h-9,12,-h-6)}c.stroke()}tear(8,h)}
+ c.strokeStyle=OUT;c.lineWidth=1.8;c.beginPath();if(hurt)c.ellipse(8,9,2.5,2,0,0,TAU);else if(MOOD)mouth();else{c.moveTo(6,9);c.quadraticCurveTo(9,id==7?12:9,12,8)}c.stroke();
  if(id==5){lock('#f4f9fd',-14,2,-20,-22,0,-23,14,-23,17,-9,10,-12,7,-6,4,-13,0,-4,-4,-10,-7,2,-10,-1,-14,2);c.beginPath();c.roundRect(-15,-21,27,7,3);d(0,'#1f9c8c',2.5);c.beginPath();c.moveTo(10,-20);c.lineTo(22,-15);c.lineTo(10,-14);d(0,'#14776b',2.5)}
- if(id==6){lock('#f4f1e8',-2,7,6,8,14,6,18,20,6+w,37,4,24,-5,14);lock('#f4f1e8',2,-9,8,-12,16,-8,8,-7,2,-6);c.beginPath();c.moveTo(-28,-7);c.quadraticCurveTo(-8,-17,2,-31);c.quadraticCurveTo(12,-17,30,-7);c.quadraticCurveTo(1,-12,-28,-7);d(0,'#d9b26a');c.strokeStyle='#9a7434';c.lineWidth=1.5;for(const x of[-15,-3,10]){c.beginPath();c.moveTo(2,-28);c.lineTo(x*1.2,-11);c.stroke()}}
+ if(id==4)lock('#3a2430',-14,2,-20,-20,0,-23,15,-22,15,-7,8,-13,2,-8,-4,-12,-7,-1,-11,-4,-14,2);
+ if(id==6&&YG){lock('#2a2230',-14,0,-19,-22,0,-23,16,-23,15,-7,9,-14,4,-8,-2,-13,-7,-2,-10,-3,-14,0);C(-13,-17,7,'#2a2230',2.5)}
+ else if(id==6){lock('#f4f1e8',-2,7,6,8,14,6,18,20,6+w,37,4,24,-5,14);lock('#f4f1e8',2,-9,8,-12,16,-8,8,-7,2,-6);c.beginPath();c.moveTo(-28,-7);c.quadraticCurveTo(-8,-17,2,-31);c.quadraticCurveTo(12,-17,30,-7);c.quadraticCurveTo(1,-12,-28,-7);d(0,'#d9b26a');c.strokeStyle='#9a7434';c.lineWidth=1.5;for(const x of[-15,-3,10]){c.beginPath();c.moveTo(2,-28);c.lineTo(x*1.2,-11);c.stroke()}}
  if(id==7){lock('#ff6a45',-14,0,-18,-22,0,-23,15,-22,16,-8,11,-14,8,-7,5,-14,1,-5,-4,-12,-8,0,-10,-3,-14,0);C(1,-26,11,'#ff6a45',2.5);c.beginPath();c.roundRect(-6,-20,13,5,2);d(0,'#fff07a',2);c.fillStyle=col('#fff07a');c.beginPath();c.moveTo(4,5);c.lineTo(8,4);c.lineTo(6,7);c.lineTo(10,7);c.lineTo(4,11);c.lineTo(5,8);c.fill()}}
-const shc={};function shade(h,k){return shc[h+k]||(shc[h+k]='#'+[1,3,5].map(i=>floor(parseInt(h.slice(i,i+2),16)*(1+k)).toString(16).padStart(2,'0')).join(''))}
+function shade(h,k){return shc[h+k]||(shc[h+k]='#'+[1,3,5].map(i=>floor(parseInt(h.slice(i,i+2),16)*(1+k)).toString(16).padStart(2,'0')).join(''))}
 /* Animación: la pose persigue su objetivo con un resorte (se pasa un poco y vuelve). Avanza con tick, no con la pantalla, así va igual a 60 o 120 Hz.
    Nada de aquí influye en la pelea. */
 const IDL=[{h:-3,l:.05,v:.06,a:1},{h:1,l:-.04,v:.085,a:2.2},{h:0,l:.02,v:.055,a:1.6},{h:-2,l:.08,v:.16,a:1.8},{h:3,l:-.08,v:.045,a:1.2},{h:2,l:0,v:.13,a:2.6},{h:3,l:-.1,v:.04,a:.9},{h:0,l:.03,v:TAU/32,a:3}],
  WIN=[t=>[0,58,.06,26,-6+sin(t*.3)*9,-26,-6+sin(t*.3)*9,24,0,-24,0],t=>[0,66,-.1,16,6,10,14,16,0,-12,0],t=>[0,64,sin(t*.07)*.12,20+sin(t*.07)*14,-46,-20+sin(t*.07)*14,-44,18,0,-18,0],t=>[0,62+abs(sin(t*.16))*16,-.05,14,-50,-16,-48,14,-abs(sin(t*.16))*18,-14,-abs(sin(t*.16))*18],
   t=>[0,67,-.14,34,-20,-34,-20,20,0,-20,0],t=>[0,66,-.03,10,-20,-20,28,10,0,-8,0],t=>{const b=clamp(sin(t*.05)+.35,0,1);return[-4*b,64-4*b,.62*b,12,26-8*b,-8,30,12,0,-12,0]},t=>[0,61+abs(sin(t*.2))*4,.1,26,-26+sin(t*.4)*18,16,-26-sin(t*.4)*18,20,0,-20,0]];
-let WD=0,BL=false;
+let WD=0,BL=false,MOOD='',YG=false,WX='';
 function poseOf(a){const m=a.mv,c=G&&G.cine,fn=G&&G.fin;let p=P.idle,r=.3;const t=tick;
  if(a.st=='cine'){if(c)p=c.a==a?P[CP[a.id][c.k?1:0]]:P.hit;else if(fn)p=fn.a==a?(G.t<25?P.cw:G.t<120?P.ca:WIN[a.id](t)):P.groggy;r=.5}
  else if(m){const[s,ac,re]=m.t;const go=s-(s>5?2:1);p=a.t<=go?P[m.w]:a.t<=s+ac+re*.35?P[m.h]:m.air?P.jump:P.idle;r=a.t<=go?.5:a.t<=s+ac?.72:.3;if(a.t<=go&&s>6&&!m.air){p=p.slice();const q=sin(a.t/s*PI);p[0]-=5*q;p[1]-=6*q}}
@@ -457,10 +467,10 @@ function drawE(e){const q=e.a.c.el;X.lineWidth=3;X.strokeStyle=OUT;if(e.k=='wave
  else{const g=min(1,e.t/24);X.globalAlpha=e.t>24?1:.6;X.fillStyle='#35552f';for(let i=-3;i<4;i++){X.beginPath();X.moveTo(e.x+i*6-5,1);X.lineTo(e.x+i*9,-(18-abs(i)*3)*g);X.lineTo(e.x+i*6+5,1);X.fill();X.stroke()}ci(e.x,-5,6*g,'#e0457c');X.globalAlpha=1}}
 /* ---------- escenarios ---------- */
 const LW=1500,LH=620,GY=520,Q=1.5;let far,near,sky,built=-1;
-function buildStage(n){if(n===built)return;built=n;let s=n*97+13;const r=()=>(s=(s*16807)%2147483647)/2147483647,mkc=()=>{const c=document.createElement('canvas');c.width=LW*Q;c.height=LH*Q;const x=c.getContext('2d');x.scale(Q,Q);x.translate(LW/2,GY);return[c,x]};
+function buildStage(n){if(n===built)return;built=n;const dawn=n==8,dark=n==9;n=dawn?6:dark?4:n;let s=n*97+13;const r=()=>(s=(s*16807)%2147483647)/2147483647,mkc=()=>{const c=document.createElement('canvas');c.width=LW*Q;c.height=LH*Q;const x=c.getContext('2d');x.scale(Q,Q);x.translate(LW/2,GY);return[c,x]};
  const gr=(c,y0,y1,...k)=>{const g=c.createLinearGradient(0,y0,0,y1);k.forEach((v,i)=>g.addColorStop(i/(k.length-1),v));return g},L=LW/2;
  const[fc,a]=mkc(),[nc,b]=mkc(),rc=(c,x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)},cr=(c,x,y,q,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,q,0,TAU);c.fill()},pl=(c,k,...p)=>{c.fillStyle=k;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.fill()};
- const S=[['#5c1420','#c43a22','#ff9d42'],['#0f5f74','#4fb0a5','#ffc48a','#ff8a66'],['#0b3b3a','#2c7d5c','#d6e07a'],['#3b2c63','#a84a78','#ffa070'],['#a3262b','#f0693a','#ffd88a'],['#1f3a4a','#3f7f86','#b9d6c4'],['#101a3a','#2b3f7c','#8a6aa0'],['#3a0f35','#8f1f5a','#ff7a6a']][n];sky=S[0];
+ const S=[['#5c1420','#c43a22','#ff9d42'],['#0f5f74','#4fb0a5','#ffc48a','#ff8a66'],['#0b3b3a','#2c7d5c','#d6e07a'],['#3b2c63','#a84a78','#ffa070'],['#a3262b','#f0693a','#ffd88a'],['#1f3a4a','#3f7f86','#b9d6c4'],['#101a3a','#2b3f7c','#8a6aa0'],['#3a0f35','#8f1f5a','#ff7a6a'],['#5a6ea8','#e8a0a0','#ffdf9e']][dawn?8:n];sky=dark?'#151b3c':S[0];
  rc(a,-L,-GY,LW,LH,gr(a,-GY,0,...S));
  const ground=(k1,k2,ln,step)=>{rc(b,-L,-14,LW,114,gr(b,-14,70,k1,k2));b.strokeStyle=ln;b.lineWidth=2;for(let x=-L*2;x<L*2;x+=step){b.beginPath();b.moveTo(x*.9,-14);b.lineTo(x*1.5,100);b.stroke()}for(const y of[-14,-2,18,50]){b.beginPath();b.moveTo(-L,y);b.lineTo(L,y);b.stroke()}};
  if(n==0){cr(a,0,-190,150,'#ffb65a');cr(a,0,-190,115,'#ffe2a0');for(let x=-L;x<L;x+=92){const h=120+r()*150;rc(a,x,-h,56+r()*30,h,'#8f2721');if(r()>.4){rc(a,x+12,-h-70,20,72,'#7a1f20');for(let i=0;i<4;i++)cr(a,x+24+i*17,-h-84-i*22,14+i*7,'#7a1f2066')}}
@@ -481,14 +491,14 @@ function buildStage(n){if(n===built)return;built=n;let s=n*97+13;const r=()=>(s=
   for(const[x,w,h,k]of[[-610,210,190,'#c9b18c'],[-330,190,150,'#a98a74'],[140,200,170,'#c9b18c'],[440,230,200,'#a98a74']]){rc(b,x,-h,w,h,k);rc(b,x,-h,26,h,'#e6d3ae');for(let i=0;i<3;i++){rc(b,x+44+i*50,-h+40,30,40,'#2f4a5e');rc(b,x+44+i*50,-h+40,30,8,'#ffd98a')}pl(b,'#a8392f',x-26,-h+6,x+w+26,-h+6,x+w-16,-h-52,x+16,-h-52);b.strokeStyle='#6f2026';b.lineWidth=3;for(let i=1;i<9;i++){b.beginPath();b.moveTo(x-26+i*(w+52)/9,-h+6);b.lineTo(x+16+i*(w-32)/9,-h-52);b.stroke()}rc(b,x-28,-h+2,w+56,8,'#6f2026')}
   b.strokeStyle='#1f2f3c';b.lineWidth=3;b.beginPath();b.moveTo(-120,-190);b.quadraticCurveTo(10,-160,140,-200);b.stroke();['#fff3dc','#1f9c8c','#f2c230','#d8342f'].forEach((k,i)=>{const x=-95+i*55;pl(b,k,x,-180,x+34,-180,x+58,-138,x+22,-132)});rc(b,-60,-76,42,66,'#d8342f');cr(b,-39,-76,21,'#d8342f');rc(b,-52,-66,26,6,'#3a1119');rc(b,-60,-76,10,66,'#f0604f');
   ground('#6d8a86','#2b4650','#23404a',100);b.strokeStyle='#dff3ee55';b.lineWidth=2;for(let i=0;i<170;i++){const x=-L+r()*LW,y=-GY+r()*GY;b.beginPath();b.moveTo(x,y);b.lineTo(x-16,y+30);b.stroke()}}
- if(n==6){cr(a,160,-250,74,'#fff2c4');cr(a,160,-250,58,'#fffbe8');for(let i=0;i<60;i++)rc(a,-L+r()*LW,-GY+r()*300,2,2,'#fff2c4');pl(a,'#26325f',-L,-60,-560,-230,-330,-90,-150,-250,90,-70,330,-200,560,-80,L,-190,L,0,-L,0);rc(a,-L,-70,LW,80,gr(a,-70,10,'#27407a','#131d40'));for(let i=0;i<26;i++)rc(a,100+r()*120,-66+i*2.8,16+r()*40,2,'#fff2c4');
+ if(n==6){cr(a,160,-250,74,'#fff2c4');cr(a,160,-250,58,'#fffbe8');for(let i=0;i<60;i++)rc(a,-L+r()*LW,-GY+r()*300,2,2,dawn?'#fff2c400':'#fff2c4');if(dawn){const g=a.createRadialGradient(160,-250,60,160,-250,420);g.addColorStop(0,'#fff2c4cc');g.addColorStop(1,'#fff2c400');a.fillStyle=g;a.fillRect(-L,-GY,LW,GY)}pl(a,dawn?'#8a7fae':'#26325f',-L,-60,-560,-230,-330,-90,-150,-250,90,-70,330,-200,560,-80,L,-190,L,0,-L,0);rc(a,-L,-70,LW,80,gr(a,-70,10,...(dawn?['#f2b8a0','#7a7fb4']:['#27407a','#131d40'])));for(let i=0;i<26;i++)rc(a,100+r()*120,-66+i*2.8,16+r()*40,2,'#fff2c4');
   for(const x of[-600,-200,200,600]){rc(b,x-15,-330,30,330,'#8f2a2c');rc(b,x-15,-330,9,330,'#c9483c');rc(b,x-24,-30,48,20,'#4d1620')}for(const[y,h,k]of[[-345,22,'#8f2a2c'],[-300,12,'#6d1f28']])rc(b,-L,y,LW,h,k);rc(b,-L,-349,LW,6,'#c9483c');for(let x=-700;x<=700;x+=50)rc(b,x,-74,8,64,'#6d1f28');rc(b,-L,-82,LW,12,'#a8392f');
-  for(let i=0;i<14;i++){const x=-680+i*100+(i%2?14:0);if(abs((x+600)%400)<34||abs((x+600)%400)>366)continue;const y=-225+(i%3)*22;b.strokeStyle='#2a1020';b.lineWidth=2;b.beginPath();b.moveTo(x,-290);b.lineTo(x,y-26);b.stroke();cr(b,x,y,46,'#ffb34722');paper(x,y,1.15,b)}ground('#8a4a3c','#3a1a28','#2a1020',60)}
+  for(let i=0;i<14;i++){const x=-680+i*100+(i%2?14:0);if(abs((x+600)%400)<34||abs((x+600)%400)>366)continue;const y=-225+(i%3)*22;b.strokeStyle='#2a1020';b.lineWidth=2;b.beginPath();b.moveTo(x,-290);b.lineTo(x,y-26);b.stroke();if(!dawn)cr(b,x,y,46,'#ffb34722');paper(x,y,1.15,b,dawn)}ground('#8a4a3c','#3a1a28','#2a1020',60)}
  if(n==7){for(const[x,k]of[[-480,'#ffd0e455'],[-160,'#fff07a44'],[160,'#ffd0e455'],[480,'#fff07a44']])pl(a,k,x-16,-GY,x+16,-GY,x+130,0,x-130,0);for(let j=0;j<3;j++)for(let i=0;i<46;i++){const x=-L+i*34+j*13,y=-74+j*26-r()*10;cr(a,x,y,12,['#6d1f58','#531648','#3a0f35'][j]);rc(a,x-13,y+8,26,60,['#6d1f58','#531648','#3a0f35'][j]);if(r()>.72){a.strokeStyle=['#6d1f58','#531648','#3a0f35'][j];a.lineWidth=7;a.beginPath();a.moveTo(x+8,y+14);a.lineTo(x+16,y-26);a.stroke()}}
   rc(b,-L,-GY,LW,150,'#3a0f35');for(let x=-740;x<740;x+=74){b.fillStyle='#c2264f';b.beginPath();b.ellipse(x+37,-GY+150,37,46,0,0,PI);b.fill();b.fillStyle='#8f1a40';b.beginPath();b.ellipse(x+50,-GY+150,16,38,0,0,PI);b.fill()}rc(b,-L,-GY+142,LW,10,'#ffcf5c');
   for(const x of[-620,-370,300,550])for(let i=0;i<2;i++){rc(b,x,-96-i*86,88,84,'#24122e');rc(b,x,-96-i*86,10,84,'#4a2a58');cr(b,x+48,-52-i*86,30,'#120818');cr(b,x+48,-52-i*86,22,'#4a2a58');cr(b,x+48,-52-i*86,9,'#ff5d8f')}
   cr(b,0,-62,48,'#8f1a40');cr(b,0,-62,39,'#fff8ea');cr(b,0,-62,14,'#ff5d8f');for(const x of[-74,46]){rc(b,x,-120,58,34,'#ff5d8f');rc(b,x,-124,58,7,'#fff8ea');rc(b,x+26,-88,5,78,'#d9c7dd')}for(const[x,y]of[[-112,-168],[112,-176]]){rc(b,x-2,y,4,-y-12,'#d9c7dd');b.fillStyle='#ffcf5c';b.beginPath();b.ellipse(x,y,38,7,x>0?.14:-.14,0,TAU);b.fill()}ground('#b5654a','#4a1a34','#3a0f35',80)}
- far=fc;near=nc}
+ if(dark)for(const c of[a,b]){c.globalCompositeOperation='source-atop';c.globalAlpha=.72;c.fillStyle='#17204a';c.fillRect(-L,-GY,LW,LH);c.globalAlpha=1;c.globalCompositeOperation='source-over'}far=fc;near=nc}
 /* ---------- bucle ---------- */
 function size(){const r=$('view').getBoundingClientRect(),d=min(2,devicePixelRatio||1);W=max(1,r.width);H=max(1,r.height);cv.width=W*d;cv.height=H*d;sc=max(min(H/290,W/430),H/480);vw=W/sc;vh=H/sc;sc*=d}
 new ResizeObserver(size).observe($('view'));
@@ -499,6 +509,7 @@ function draw(){const gy=vh-(W>H?52:46);X.setTransform(sc,0,0,sc,0,0);X.fillStyl
  X.translate(ox-cam,oy);if(!f.length)return;if(G&&G.supT>0){X.fillStyle='#1d0710b0';X.fillRect(cam-vw,-vh*2,vw*2,vh*3)}
  for(const a of f){if(G.ph=='fin'&&G.t>=80&&a==G.fin.d||G.ph=='entry'&&G.t<(a.i?60:30))continue;X.fillStyle='#1d071066';X.beginPath();X.ellipse(a.x,3,max(14,38+a.y*.1),7,0,0,TAU);X.fill()}
  for(const e of ents)if(e.k!='proj')drawE(e);const fin=G.ph=='fin'&&G.fin,o=f[0].mv||G.cine?.a==f[0]?[f[1],f[0]]:f;for(const a of o)if(!G.cine&&(!fin||a!=fin.d))G.ph=='entry'?enterF(a):drawF(a);if(fin)finDraw();if(G.cine)cineDraw();for(const e of ents)if(e.k=='proj')drawE(e);
+ weather();
  for(const p of parts){X.globalAlpha=clamp(p.l/p.m*1.4,0,1);if(p.ring){X.strokeStyle=p.c;X.lineWidth=p.l*.7;X.beginPath();X.arc(p.x,p.y,p.r*(1.3-p.l/p.m),0,TAU);X.stroke()}else if(p.rd){X.globalAlpha*=.6;ci(p.x,p.y-p.r*.5,p.r*(1.4-p.l/p.m*.7),p.c)}else{X.fillStyle=p.c;X.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r)}}X.globalAlpha=1;
  if(G.supT>0&&G.sup){const a=G.sup,t=44-G.supT,o=min(1,t/6,G.supT/5),d=a.dir,yc=vh*.42,h=62*o;X.setTransform(sc,0,0,sc,0,0);X.save();X.beginPath();X.moveTo(0,yc-h-14*d);X.lineTo(vw,yc-h+14*d);X.lineTo(vw,yc+h+14*d);X.lineTo(0,yc+h-14*d);X.closePath();X.fillStyle=a.c.el[0];X.fill();X.lineWidth=5;X.strokeStyle=OUT;X.stroke();X.clip();
   X.fillStyle='#ffffff80';for(let i=0;i<16;i++){const y=yc-76+i*10,w=60+(i*53)%120,x=((i*97+t*(calm?0:26))%(vw+240))-120;X.fillRect(d>0?vw-x-w:x,y,w,2+i%3*2)}
@@ -523,73 +534,123 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('play'))retu
 addEventListener('keyup',e=>{const k=KM[e.code];if(k&&k.length)In[k]=false});addEventListener('blur',()=>{for(const k in In)In[k]=false});
 addEventListener('pointerup',wake);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&G&&G.mode!='O')pause()});
 /* ---------- historia ----------
-   Escenas: {c:[izq,der],s:escenario,l:[[quién,texto]]} diálogo · {f:[tú,rival],s,ru} pelea · {q,o} elección.
-   Reglas: k 'win' ganar · 'time' resistir n segundos · 'block' cubrir n golpes · 'combo' n golpes seguidos · 'power' acertar n poderes.
-   dm multiplica el daño del rival; hp, me y fme son la vida y las barras de Furia iniciales; last permite remate. */
+   Escenas: {c:[izq,der],s:escenario,w:clima,m:música,y:jóvenes,l:[[quién,texto,ánimo,efecto]]} diálogo · {f:[tú,rival],s,ru} pelea · {q,p,o} elección.
+   if:'marca' o '!marca' muestra la escena según lo decidido. Opción: [título, detalle, diálogo, avanza, marcas, condición].
+   Ánimo: s triste · l llora · e enojo · o sorpresa · f sonríe. Efecto: bell, shake, flash, out0, out1, empty.
+   Reglas: win ganar · time resistir n segundos · block cubrir · combo golpes seguidos · power acertar poderes · fall pelea que no se puede ganar.
+   dm multiplica el daño del rival; hp, me y fme son vida y barras de Furia iniciales; aid aplica la ayuda ganada con tus decisiones. */
 const N=-1,STORY=[
-{t:'La carta',d:'Kaede recibe un reto que no puede devolver.',e:[
- {c:[4,1],s:4,l:[[N,'Cada año, la campana de la torre suena una sola vez. Ese día, Campanero reta a un peleador del pueblo.'],[N,'Quien pierde trabaja un año entero para él. Nadie le ha ganado nunca.'],[4,'Hace dos años fue Brasa. El año pasado fue Voltio. ¿A quién le toca barrer mi torre ahora?']]},
- {c:[5,0],s:5,l:[[5,'Última carta del día. Papel grueso, sello de campana… y sin nombre.'],[0,'Ábrela. Yo recibí una igual hace dos años.'],[5,'«Te espero cuando suene la campana. Trae a un entrenador, si alguien quiere perder contigo.»'],[5,'Es para mí.'],[0,'Yo perdí en cuarenta segundos, Kaede. Ven a la fragua. Quiero ver cuánto durarías tú.']]},
+{t:'Cuarenta segundos',d:'Brasa y Voltio suben la torre. Ninguno vuelve igual.',e:[
+ {c:[0,4],s:4,m:3,l:[[N,'Cada año, la noche en que se recuerda el tifón, la campana suena una vez.','','bell'],[N,'Esa noche, Campanero reta a un peleador del pueblo. Quien pierde le debe un año.'],[4,'Una herrera. Con esas manos podrías haber sostenido algo.'],[0,'Vine a ganarte, no a escucharte.','e']]},
+ {f:[0,4],s:4,ru:{k:'fall',t:'Hace dos años',dm:2.3}},
+ {c:[0,4],s:4,m:2,l:[[4,'Cuarenta segundos. Eso duró el pueblo aquella noche, también.'],[0,'¿De qué hablas?','s'],[4,'Agarra la escoba.']]},
+ {c:[3,7],s:3,m:2,l:[[N,'Un año después, la carta fue para Voltio.'],[7,'No vayas. Nos escondemos. Nadie nos va a buscar.','s'],[3,'Si no voy yo, el año que viene te la manda a ti.'],[7,'Me criaste para no tenerle miedo a nada.','e'],[3,'A nada que se pueda arreglar con cinta aislante. Cuídame las plantas, Mika.','f'],[7,'Son de plástico.'],[3,'Por eso confío en ti.','f']]},
+ {f:[3,4],s:4,ru:{k:'fall',t:'Hace un año',dm:2.3}},
+ {c:[3,4],s:4,m:2,l:[[3,'Un año. Está bien. Un año pasa.','s'],[4,'Eso decían todos.'],[N,'Mika esperó en la escalera hasta que amaneció. Después subió a pedir que la entrenaran.']]}]},
+{t:'La carta',d:'Kaede encuentra su propio nombre en el correo.',e:[
+ {c:[5,-1],s:5,l:[[N,'En el pueblo hay cartas que nadie puede recibir. Son para los que se llevó el tifón, hace diez años.'],[5,'Calle del Molino, número cuatro. Otra vez.','s'],[N,'Kaede las reparte igual. Las deja bajo la puerta de casas vacías.'],[5,'Última del día. Papel grueso, sello de campana… Es para mí.','o']]},
+ {c:[5,0],s:0,l:[[0,'Cuarenta segundos, Kaede. Todavía los cuento cuando no puedo dormir.','s'],[5,'Si subo y gano, ¿suelta a Voltio?'],[0,'Si subes sola, serán dos escobas. A ver qué traes.','e']]},
  {f:[5,0],s:0,ru:{k:'win',t:'Prueba de Brasa',dm:.6}},
- {c:[5,0],s:0,l:[[0,'Eres rápida. Yo no lo era.'],[5,'¿Alcanza para ganarle?'],[0,'No. Yo peleé sola por orgullosa. Las reglas te dejan elegir un entrenador. Uno solo. Elige bien.']]}]},
-{t:'Un solo entrenador',d:'Todos recomiendan a una leyenda. Kaede mira hacia el puente.',e:[
- {c:[5,0],s:5,l:[[0,'Mira la pared de la plaza. Medio mundo quiere salir en tu esquina.'],[5,'Hasta la campeona más famosa del planeta pegó su afiche.'],[0,'Todos eligen a la leyenda. Es lo lógico.']]},
- {q:'¿Quién entrena a Kaede?',p:'Solo puedes elegir a uno.',o:[
-  ['Doña Centella',"Nueve veces campeona del mundo. Parte montañas por televisión.",[['Doña Centella','¡Gran elección! Mi primera clase libre es dentro de once años.'],['Doña Centella','Mientras tanto, te dejo mi taza oficial. Está autografiada por mi representante.'],[5,'Necesito a alguien que esté aquí. Hoy.']]],
-  ['Profesor Mármol','Cuatrocientos alumnos. Nadie lo ha visto pelear.',[['Profesor Mármol','Lección uno: la piedra no esquiva. Lección dos: pagas por adelantado.'],[5,'¿Y la lección tres?'],['Profesor Mármol','La lección tres es que no hay devoluciones.'],[5,'Gracias. Sigo buscando.']]],
-  ['Farol','Cuida las luces del puente. No tiene afiche.',null]]},
- {c:[5,6],s:6,l:[[5,'Señor, todas las noches le traigo el correo y nunca le pregunté. ¿Usted sabe pelear?'],[6,'Sé encender faroles.'],[5,'Una vez lo vi apagar cien de un solo soplido. Lo elijo a usted.'],[6,'Había una campeona del mundo en la lista, niña.'],[5,'Ella vende tazas.'],[6,'Ja. Está bien. Aguanta veinte segundos de pie y te entreno. No voy a usar toda mi fuerza.'],[5,'¿Toda su qué?']]},
- {f:[5,6],s:6,ru:{k:'time',n:20,t:'Aguanta a Farol',dm:1.5}},
- {c:[5,6],s:6,l:[[5,'No lo vi moverse. Ni una vez.'],[6,'Me moví once. Contaste bien las que dolieron, eso sirve.'],[5,'¿Quién es usted?'],[6,'El primero al que Campanero retó. Aquella noche no perdí: me fui. Él nunca me lo perdonó.'],[6,'Mañana empezamos. Trae zapatos que no quieras mucho.']]}]},
-{t:'Control',d:'Farol llama a sus amigos para enseñarle a Kaede.',e:[
- {c:[5,6],s:5,l:[[6,'Tienes un tifón adentro y lo sueltas como quien tira una mesa.'],[5,'¿Y qué hago?'],[6,'Aprender a guardarlo. Para eso llamé a unas amigas.']]},
- {c:[5,1],s:1,l:[[1,'El mar me pega todo el día y aquí sigo. ¿Sabes por qué?'],[5,'¿Porque usted es más fuerte?'],[1,'Porque no peleo contra la ola. La recibo. Cúbrete y respira.']]},
- {f:[5,1],s:1,ru:{k:'block',n:3,t:'La ola',dm:.7}},
- {c:[5,2],s:2,l:[[1,'¡Bien! Te toca, Zarza.'],[2,'Las plantas no tienen apuro, pero nunca se detienen. Un golpe llama al siguiente.'],[5,'Uno, otro y otro.'],[2,'Eso. Y si te equivocas, riegas y vuelves a empezar.']]},
- {f:[5,2],s:2,ru:{k:'combo',n:3,t:'La enredadera',dm:.7}},
- {c:[5,6],s:6,l:[[6,'Ahora el tifón. No lo sueltes: señálale a dónde ir.'],[5,'¿Y si no puedo?'],[6,'Entonces mañana lo intentas otra vez. Nadie aquí se va a reír de ti.']]},
- {f:[5,6],s:6,ru:{k:'power',n:4,t:'El tifón obedece',dm:.8}},
- {c:[5,6],s:6,l:[[5,'¡Me hizo caso! ¡El viento me hizo caso!'],[6,'Siempre fue tuyo. Solo faltaba que lo escucharas.'],[1,'Hoy invito yo la cena.'],[6,'En la torre, a esta hora, alguien también entrena. Ojalá le den de cenar.']]}]},
-{t:'El otro entrenamiento',d:'En la torre, Mika entrena con Campanero.',e:[
- {c:[7,4],s:4,l:[[N,'Campanero también prepara a alguien cada año, para calentar los puños.'],[4,'¿Eso fue un golpe? Creí que se había caído una cuchara.'],[7,'Llevo nueve horas, maestro.'],[4,'Nueve horas haciendo ruido. Ponte frente a Voltio. Cansada, para que se note lo que vales.'],[7,'Usted dijo que me haría la mejor.'],[4,'Dije que te haría útil. ¡Voltio! Deja la escoba.']]},
- {c:[7,3],s:4,l:[[3,'Perdón, Mika. Si no peleo, me suma otro mes.'],[7,'Ya sé. Dale con todo.']]},
- {f:[7,3],s:4,ru:{k:'win',t:'Con media vida',hp:65,dm:.6}},
- {c:[7,4],s:4,l:[[7,'¡Gané! Maestro, ¿vio el último?'],[4,'Vi a una niña ganarle a un barrendero. Aplaudan todos. Ah, no hay nadie.'],[3,'Basta, Campanero. Peleó muy bien.'],[4,'¿Quieres que te enseñe qué es pelear bien? Quédate de pie, si puedes.']]},
+ {c:[5,0],s:5,l:[[0,'Te dejan llevar un entrenador. Uno. Yo fui sola por orgullo.','s'],[5,'Mira esa pared. Hasta la campeona más famosa del mundo pegó su afiche.'],[0,'Todos eligen a la leyenda.']]},
+ {q:'¿Quién entrena a Kaede?',p:'Solo puedes elegir a uno.',s:5,c:[5,-1],o:[
+  ['Doña Centella','Nueve veces campeona del mundo. Parte montañas por televisión.',[['Doña Centella','¡Gran elección! Mi primera clase libre es dentro de once años.'],[5,'El reto es en un mes.'],['Doña Centella','Entonces te dejo una taza autografiada. Suerte con lo de morirte.'],[5,'Necesito a alguien que esté aquí.','s']]],
+  ['Profesor Mármol','Cuatrocientos alumnos. Nadie lo ha visto pelear.',[['Profesor Mármol','Lección uno: la piedra no siente.'],[5,'Yo sí.'],['Profesor Mármol','Entonces no eres mi alumna.']]],
+  ['Farol','Cuida las luces del puente. No tiene afiche.',null,1]]},
+ {c:[5,6],s:6,l:[[5,'Señor Farol. Todas las noches le traigo el correo y nunca le pregunté si sabe pelear.'],[6,'Sé encender faroles.','f'],[5,'Una vez lo vi apagar cuarenta y uno de un solo soplido. Y volver a encenderlos, uno por uno, llorando.'],[6,'…','s'],[5,'Lo elijo a usted.'],[6,'Veinte segundos de pie, niña. Si aguantas, hablamos. No voy a usar toda mi fuerza.'],[5,'¿Toda su qué?','o']]},
+ {f:[5,6],s:6,ru:{k:'time',n:20,t:'Aguanta a Farol',dm:1.4}},
+ {c:[5,6],s:6,l:[[5,'No lo vi moverse. Ni una vez.','o'],[6,'Hacía diez años que no lo hacía. Me había prometido no volver.','s'],[5,'¿Por qué?'],[6,'Mañana, al amanecer. Trae zapatos que no quieras mucho.'],[N,'Farol tosió toda la noche. Kaede creyó que era el frío.']]}]},
+{t:'Control',d:'Farol llama a sus amigas. Kaede aprende a guardar el viento.',e:[
+ {c:[5,6],s:5,l:[[6,'Tienes un tifón adentro y lo sueltas como quien tira una mesa.'],[5,'Me da miedo soltarlo despacio.','s'],[6,'Eso es lo primero sensato que dices. Llamé a dos amigas. Elige con quién empiezas.','f']]},
+ {q:'¿Con quién entrena?',p:'La otra te estará esperando más adelante.',s:5,c:[5,-1],o:[['Marea','Te enseña a recibir un golpe sin romperte.',null,1,{marea:1}],['Zarza','Te enseña a insistir cuando ya no puedes.',null,1,{marea:0}]]},
+ {if:'marea',c:[5,1],s:1,l:[[1,'El tifón se llevó mi barco con mi hermano adentro. Al mes volví a bucear.','s'],[5,'¿Cómo pudo?'],[1,'No peleo contra la ola. La recibo, y sigo aquí cuando se va. Cúbrete y respira.']]},
+ {if:'marea',f:[5,1],s:1,ru:{k:'block',n:3,t:'La ola',dm:.7}},
+ {if:'!marea',c:[5,2],s:2,l:[[2,'Este jardín era una calle. Planté uno por cada vecino que no volvió.','s'],[5,'¿Y crecieron todos?'],[2,'Ninguno a la primera. Un intento llama al siguiente. Golpea así.']]},
+ {if:'!marea',f:[5,2],s:2,ru:{k:'combo',n:3,t:'La enredadera',dm:.7}},
+ {c:[5,6],s:6,l:[[6,'Ahora el viento. No lo sueltes: señálale a dónde ir.'],[5,'¿Y si lastimo a alguien?','s'],[6,'Vas a lastimar a alguien. Todos lo hacemos. Lo importante es quedarse después.']]},
+ {f:[5,6],s:6,ru:{k:'power',n:4,t:'El viento obedece',dm:.8}},
+ {c:[5,6],s:6,w:'lamps',m:2,l:[[5,'¡Me hizo caso!','f'],[6,'Siempre fue tuyo.','f'],[5,'Señor Farol… los faroles tienen nombres escritos.','o'],[6,'Cuarenta y uno. Uno por cada persona que se llevó aquella noche.','s'],[5,'Estos dos. Calle del Molino, cuatro.','s'],[6,'Tus padres. Los enciendo primero, siempre.','s'],[5,'Yo les escribo todos los años. No sabía que alguien les dejaba la luz prendida.','l']]}]},
+{t:'El otro entrenamiento',d:'En la torre, Mika quiere ser suficiente.',e:[
+ {c:[7,4],s:4,m:3,l:[[4,'¿Eso fue un golpe? Creí que se había caído una cuchara.'],[7,'Llevo nueve horas, maestro.','s'],[4,'La noche del tifón fueron once. ¿Te detienes? Alguien se muere. Otra vez.','e'],[7,'Usted dijo que me devolvería a Voltio si me hacía fuerte.'],[4,'Entonces gánale. Cansada. Y que no te tiemble la mano.']]},
+ {c:[7,3],s:4,m:2,l:[[3,'Hola, Mika. ¿Y mis plantas?','f'],[7,'Siguen de plástico.','l'],[3,'Bien. Pégame fuerte. Si cree que te contienes, te va a pegar él.','s']]},
+ {f:[7,3],s:4,ru:{k:'win',t:'No te contengas',hp:65,dm:.6}},
+ {c:[7,4],s:4,m:3,l:[[7,'Gané. Ahora suéltelo.','e'],[4,'Le ganaste a un hombre que se dejó. Qué vergüenza me das.'],[3,'Basta, Campanero. Es una niña.','e'],[4,'Las niñas también se ahogan. ¡De pie!','e','shake']]},
  {f:[7,4],s:4,ru:{k:'time',n:20,t:'La lección de Campanero',dm:1.15}},
- {c:[7,4],s:4,l:[[4,'Sigues de pie. Qué terca.'],[4,'Mañana bajas al pueblo y derrotas a la cartera. Si pierdes, no vuelvas.'],[7,'…Sí, maestro.'],[3,'Mika. No tienes que creerle.']]}]},
-{t:'Dos alumnas',d:'Mika baja al pueblo a buscar a Kaede.',e:[
- {c:[5,7],s:7,l:[[7,'¿Tú eres la cartera? Me mandaron a romperte antes del reto.'],[5,'Tienes las manos vendadas. ¿Quién te entrena así?'],[7,'¡El mejor! Dice que doy vergüenza, pero es para que mejore.'],[5,'A mí también me corrigen todos los días. Nunca me hicieron sentir chiquita.'],[7,'¡Cállate y pelea!']]},
- {f:[5,7],s:7,ru:{k:'win',t:'Dos alumnas',dm:.8}},
- {c:[7,6],s:7,l:[[7,'Listo. Perdí. Ríanse.'],[6,'¿De qué? Cambiaste el ritmo tres veces y casi la atrapas. ¿Eso te lo enseñó él?'],[7,'No. Eso… lo inventé yo.'],[6,'Entonces ya tienes algo que él no tiene. ¿Cenaste?'],[7,'¿Qué?'],[5,'Marea hizo sopa para veinte. Ven.']]},
- {c:[5,7],s:6,l:[[7,'Cuando levanta el hombro izquierdo, viene el badajo. Siempre.'],[5,'¿Por qué me lo dices?'],[7,'Porque Voltio sigue allá arriba. Y porque la sopa estaba buena.']]}]},
-{t:'La última campana',d:'Suena la campana. Kaede sube la torre.',e:[
- {c:[5,4],s:4,l:[[N,'La campana suena. Todo el pueblo sube detrás de Kaede.'],[4,'Trajiste público. Así aprenden todos a la vez. ¿Y el entrenador? ¿Ese viejo?'],[6,'Hola otra vez. Estás más alto.'],[4,'¡Tú! Huiste de esta torre.'],[6,'Ya te había ganado. No hacía falta humillarte también.'],[4,'…Cartera. Empecemos.']]},
- {f:[5,4],s:4,ru:{k:'win',t:'El reto',dm:.85}},
- {c:[5,4],s:4,l:[[4,'No. No. ¡Otra vez! ¡La campana todavía suena!'],[7,'¡Kaede, el hombro izquierdo!'],[2,'¡Un golpe llama al siguiente!'],[1,'¡Recibe la ola!'],[6,'Tú ya sabes, niña. Yo solo cuido las luces.'],[5,'Una vez más, entonces. Con todos.']]},
- {f:[5,4],s:4,ru:{k:'win',t:'La última campana',me:100,fme:50,dm:.95,last:1}},
- {c:[5,4],s:4,l:[[N,'La campana se calla. Campanero está en el suelo, y nadie se ríe.'],[4,'Adelante. Búrlate. Te lo ganaste.'],[3,'Un año barriendo esta torre, y por fin se escucha el viento.'],[6,'Es tu decisión, Kaede.']]},
- {q:'¿Qué hace Kaede?',p:'La torre entera espera.',o:[
-  ['Darle la mano','Nadie más pierde un año por una campana.',[[5,'Arriba. Mañana hay entrenamiento a las seis, en el puente.'],[4,'¿Para burlarte de mí delante de todos?'],[5,'Para que cenes con alguien.'],[6,'Trae zapatos que no quieras mucho.'],[N,'Al año siguiente, la campana volvió a sonar. Esta vez, para avisar que la sopa estaba lista.']],1],
-  ['Quedarse con la torre','Desde hoy, el reto lo lanza ella.',[[5,'La torre ahora es mía. Y las reglas también.'],[4,'¿Voy a barrer un año?'],[5,'Una semana. Después, si quieres, te enseño a tocarla sin lastimar a nadie.'],[7,'¿Y el reto de cada año?'],[5,'Sigue. Pero el que pierde solo invita la cena.'],[N,'Al año siguiente, la lista de retadores daba la vuelta al pueblo. Farol se anotó primero.']],1]]}]}];
-const HI={c:0,i:0,l:null,k:0,lose:0,done:null};
-const goal=()=>{const r=G.ru;return{win:'Gana la pelea',time:G.ph=='intro'?'Resiste '+r.n+' segundos':'Resiste',block:'Cubre golpes '+min(G.cnt,r.n)+'/'+r.n,combo:'Combo '+min(G.cnt,r.n)+'/'+r.n,power:'Acierta poderes '+min(G.cnt,r.n)+'/'+r.n}[r.k]};
+ {c:[4,-1],s:4,m:2,l:[[N,'Esa noche, cuando creyó que nadie escuchaba, Campanero sacó de su abrigo una campanita de juguete.'],[4,'Hoy tampoco encontré a nadie, Alba. Ninguno es lo bastante fuerte.','s'],[4,'Ya casi es la fecha. El viento está oliendo igual.','s'],[N,'Voltio lo oyó todo desde la escalera, con la escoba en la mano.']]}]},
+{t:'Antes de tiempo',d:'Kaede sube sola. Alguien paga por ella.',e:[
+ {c:[5,3],s:4,w:'storm',m:3,l:[[3,'¿Qué haces aquí? ¡Falta una semana!','o'],[5,'Le traje una carta de Mika y le vi las manos. No voy a esperar una semana.','e'],[3,'Baja, Kaede. Por favor. La torre no aguanta este viento.','s'],[4,'Déjala. Quiere medirse.','','bell']]},
+ {f:[5,4],s:4,w:'storm',ru:{k:'fall',t:'Antes de tiempo',dm:2.2}},
+ {c:[5,4],s:4,w:'storm',m:3,l:[[4,'Soltaste todo el viento de golpe. ¿Sentiste eso?','o'],[N,'La torre crujió de arriba abajo.','','shake'],[7,'¡La escalera! ¡Se está cayendo la escalera!','o','shake'],[5,'Fui yo. Fui yo.','l']]},
+ {c:[3,7],s:4,w:'storm',m:3,l:[[3,'Mika, agárrate de la cartera. Yo sostengo el cable, ustedes bajan.'],[7,'¿Y tú?','o'],[3,'Yo bajo después.','f'],[7,'Mentira. Mientes horrible. ¡Voltio!','l'],[3,'Oye. Mírame. Lo hiciste muy bien. Siempre lo hiciste muy bien.','f'],[N,'El cable aguantó lo justo para dos personas.','','flash empty'],[N,'Después, en toda la torre, se apagó la luz.','','empty']]},
+ {c:[5,6],s:6,m:2,l:[[6,'Estás empapada. ¿Dónde estabas? ¿Qué pasó?','s'],[5,'…','l']]},
+ {q:'¿Qué le dice a Farol?',p:'Farol espera. Afuera sigue lloviendo.',s:6,m:2,c:[5,6],o:[
+  ['La verdad','Subió sola. Voltio murió por sostenerla.',[[5,'Subí sola. Solté el viento. Voltio está muerto por mi culpa.','l'],[6,'Ven aquí.','s'],[5,'¿No me va a gritar?'],[6,'Yo una vez no se lo dije a nadie. Diez años, Kaede. No se lo deseo a nadie.','l']],1,{verdad:1}],
+  ['Que fue el tifón','Es más fácil. Casi es cierto.',[[5,'Fue la tormenta. Se cayó la escalera.','s'],[6,'La tormenta.','s'],[N,'Farol la miró un rato largo. Conocía esa mentira: la había dicho él.']],1,{verdad:0}]]}]},
+{t:'Cuarenta y dos',d:'El puente tiene un farol nuevo.',e:[
+ {c:[0,1],s:6,w:'lamps',m:2,l:[[N,'Farol escribió el nombre despacio, para que saliera derecho.'],[0,'Me arregló la fragua tres veces y nunca me cobró.','s'],[1,'Le tenía miedo al agua. Y venía igual a cambiarme las luces del muelle.','s'],[2,'Le regalé una planta de verdad. Me dijo que le daba miedo matarla.','l'],[N,'Voltio. Cuarenta y dos.']]},
+ {c:[7,5],s:6,w:'lamps',m:2,l:[[7,'¿Qué haces tú aquí?','e'],[5,'Mika, yo…','s'],[7,'Me quedaba una sola persona. Una. Y la gasté en ti.','l'],[5,'Ya lo sé.','l'],[7,'¡Pelea! ¡Suelta tu viento ahora! ¡Vamos!','e']]},
+ {f:[5,7],s:6,w:'lamps',m:2,ru:{k:'win',t:'Mika',dm:.8,q:1}},
+ {c:[7,5],s:6,w:'lamps',m:2,l:[[7,'No sirve. Te pegué con todo y sigue sin estar.','l'],[N,'Nadie dijo nada durante un rato. Los faroles hacían un ruido suave.'],[7,'No puedo volver a la torre. Tampoco a casa. Están sus plantas.','s']]},
+ {q:'¿Qué hace Kaede?',p:'Mika no la mira.',s:6,w:'lamps',m:2,c:[5,7],o:[
+  ['Quédate con nosotros','Aunque la odie. Aunque tarde años.',[[5,'Quédate. No tienes que perdonarme. Hay sopa y un colchón.','s'],[7,'No te perdono.','e'],[5,'Está bien.','s'],[7,'…¿De qué es la sopa?','l']],1,{mika:1}],
+  ['Dejarla ir','Tal vez solo quiere estar lejos de ella.',[[5,'Si prefieres que me vaya, me voy.','s'],[7,'Siempre se van.','s'],[N,'Mika se fue por el lado oscuro del puente. Nadie supo dónde durmió.','','out1']],1,{mika:0}]]}]},
+{t:'Los dos guardianes',d:'Hace diez años, una noche de tifón.',e:[
+ {c:[5,6],s:6,m:2,l:[[6,'Siéntate. Te elegiste un entrenador sin saber quién era. No es justo.','s'],[6,'Hace diez años la torre tenía dos guardianes. Uno tocaba la campana si venía el tifón. El otro lo cubría.'],[5,'Usted.','o'],[6,'Yo. Y mi mejor amigo.']]},
+ {c:[6,4],s:4,y:1,l:[[N,'Diez años antes.'],[4,'Todos dicen que eres el más fuerte. Nunca me lo dijiste tú.','e'],[6,'Porque no importa.','f'],[4,'A mí me importa. Hoy. Ahora. Una pelea de verdad.'],[6,'Estamos de guardia.'],[4,'El cielo está limpio. Diez minutos, hermano.','f']]},
+ {f:[6,4],s:4,y:1,ru:{k:'win',t:'Diez minutos',dm:.8}},
+ {c:[6,4],s:4,y:1,w:'storm',m:3,l:[[4,'…Ni siquiera te cansaste.','s'],[6,'¿Oyes eso?','o','shake'],[4,'El viento. ¡El viento! ¡La campana, no tocamos la campana!','o'],[N,'Alba, la hermana menor de Campanero, había visto el cielo desde su ventana. Tenía nueve años.'],[N,'Subió por la otra escalera y se colgó de la cuerda con todo su peso.','','bell'],[N,'La campana sonó una sola vez. Alcanzó para despertar a medio pueblo.','','flash'],[4,'¡ALBA!','l','shake empty']]},
+ {c:[5,6],s:6,m:2,l:[[6,'Cuarenta y uno. Alba es la primera de la fila.','l'],[6,'Él se puso la campana en la cabeza para no volver a dejar de oírla. Yo me fui sin decirle nada. Eso fue peor.','s'],[5,'Mis padres…','l'],[6,'Porque yo quise demostrar que no importaba quién era más fuerte.','l']]},
+ {if:'verdad',c:[5,6],s:6,m:2,l:[[5,'Usted me abrazó cuando le dije lo de Voltio.','s'],[6,'Sí.'],[5,'Entonces venga aquí.','l'],[N,'Estuvieron así hasta que se consumió la última vela.']]},
+ {if:'!verdad',c:[5,6],s:6,m:2,l:[[5,'No fue la tormenta. Lo de Voltio. Fui yo, y le mentí.','l'],[6,'Ya lo sabía, niña.','s'],[5,'¿Por qué no me dijo nada?'],[6,'Porque esperaba que fueras mejor que yo. Y lo eres: tardaste menos.','f']]}]},
+{t:'La última lección',d:'Un amanecer en el puente.',e:[
+ {c:[5,6],s:6,w:'dawn',m:2,l:[[5,'Está temblando. Hoy descansamos.','s'],[6,'Llevo un invierno entero descansando mal. Zarza dice que me quedan pocos amaneceres. Quiero gastar este en ti.','f'],[5,'No diga eso.','l'],[6,'Una última clase. Y hoy no te contengas: me ofendería.']]},
+ {f:[5,6],s:6,w:'dawn',m:2,ru:{k:'win',t:'La última lección',dm:.55,fhp:70,q:1}},
+ {c:[5,6],s:6,w:'dawn',m:2,l:[[6,'Ahí está. Ni una hoja movida de más.','f'],[5,'¿Lo hice bien?'],[6,'Me ganaste, Kaede. Hacía cuarenta años que nadie me ganaba. Qué alivio.','f'],[6,'Cuando subas… no le ganes. Cualquiera puede ganarle. Escúchalo. Yo no supe.','s'],[5,'Dígaselo usted.','l'],[6,'Siéntate aquí un rato. Mira, ya sale el sol. Podemos apagar los faroles.','f'],[5,'Yo los apago. Usted quédese.','s'],[N,'Kaede apagó cuarenta y dos faroles, uno por uno, sin apuro.'],[N,'Cuando volvió, Farol seguía sentado de cara al sol. Parecía estar escuchando algo muy lejos.','','out1'],[5,'Ya está. Ya los apagué todos.','l'],[5,'…¿Maestro?','l']]},
+ {c:[5,-1],s:6,w:'lamps',m:2,l:[[N,'Esa noche, todo el pueblo fue al puente. Nadie sabía encenderlos en el orden correcto.'],[5,'Alba va primero. Después, calle del Molino, cuatro.','l'],[N,'Farol. Cuarenta y tres.'],[5,'Mañana subo.','s','bell']]}]},
+{t:'La última campana',d:'Vuelve el tifón. Alguien tiene que tocarla.',e:[
+ {c:[5,4],s:4,w:'storm',m:3,l:[[4,'Viniste sola. ¿Y el viejo?'],[5,'Murió ayer, mirando el sol.','s'],[4,'…','o'],[4,'Mentira. Él se va. Es lo que hace. ¡Se va!','e','shake'],[5,'Dejó dicho que lo escuchara a usted.','s'],[4,'¡No hay nada que escuchar! ¡Pelea!','e']]},
+ {f:[5,4],s:4,w:'storm',ru:{k:'win',t:'El reto',dm:.85}},
+ {if:'mika',c:[7,4],s:4,w:'storm',m:3,l:[[7,'¡Kaede, abajo!','e','shake'],[4,'Tú. La cuchara.','o'],[7,'Me llamo Mika. Voltio me crio, no usted. Y me dijo que lo hacía bien.','l']]},
+ {if:'mika',f:[7,4],s:4,w:'storm',ru:{k:'time',n:20,t:'Por Voltio',dm:1,me:60}},
+ {c:[5,4],s:4,w:'storm',m:3,l:[[4,'Nadie es lo bastante fuerte. ¡Diez años buscando! ¡Cuando vuelva el viento, alguien tiene que poder con la cuerda!','l'],[5,'Por eso nos pegaba. Nos estaba preparando.','o'],[4,'¡Mi hermana pesaba veinte kilos!','l','flash'],[5,'Ya lo escuché. Ahora déjeme ayudarlo.','s'],[4,'¡NO TE ACERQUES A LA CUERDA!','e','shake']]},
+ {f:[5,4],s:4,w:'storm',ru:{k:'win',t:'La última campana',dm:.95,fme:50,aid:1}},
+ {c:[5,4],s:4,w:'storm',m:3,l:[[4,'Basta. Basta. Estoy tan cansado.','l'],[N,'El viento arrancó la primera fila de tejas. Abajo, el pueblo entero dormía.','','shake'],[5,'El tifón. Es ahora.','o'],[4,'La torre va a caer con quien toque. Lo sé desde hace años.','s']]},
+ {q:'¿Quién toca la campana?',p:'No queda tiempo.',s:4,w:'storm',m:3,c:[5,4],end:1,o:[
+  ['Dejar que toque Campanero','Lleva diez años esperando esta noche.',[[4,'Baja, cartera. Esta es mía.','f'],[5,'Venga conmigo. Por favor.','l'],[4,'Esa noche yo tenía que tocarla. Déjame llegar, aunque sea tarde.','s'],[N,'Por primera vez en diez años, se quitó la campana de la cabeza.'],[N,'Tocó once veces. El pueblo entero despertó, y nadie se quedó en su casa.','','bell'],[N,'Después del último toque, la torre se fue inclinando, casi con cuidado.','','shake empty'],[N,'En el puente hay cuarenta y cuatro faroles. El último está al lado del primero.','','lamps'],[N,'Y todas las noches, una cartera los enciende en el orden correcto.','','lamps']],1,{fin:1}],
+  ['Tocarla ella','El viento es suyo. Tal vez la torre la escuche.',[[5,'Yo puedo. El viento me hace caso.'],[4,'Así empecé yo.','s'],[N,'Kaede sostuvo la torre con el viento y tocó hasta el amanecer. Nadie murió esa noche.','','bell'],[N,'Pero la torre solo se queda en pie si ella está adentro.'],[N,'Campanero bajó al pueblo. Aprendió a encender los faroles. Farol, Voltio, Alba: los dice en voz alta.','','out1'],[5,'Buenas noches. No sé si se oye desde allá abajo.','s'],[N,'Las cartas de Kaede bajan con el viento. En todas dice que está bien.','','lamps']],1,{fin:2}],
+  ['Tirar todos juntos','Nadie tenía que poder solo.',[[7,'¡Háganme lugar!','e'],[5,'¡Mika, la torre se cae!','o'],[7,'¡Entonces tiren fuerte!'],[N,'Brasa, Marea y Zarza llegaron por la escalera rota. Seis personas en una sola cuerda.','','bell'],[4,'Era esto. No hacía falta nadie fuerte. Hacía falta que fuéramos varios.','l'],[N,'La campana sonó hasta que el pueblo estuvo a salvo, y cayó cuando ya no quedaba nadie arriba.','','shake'],[N,'No volvió nadie de los que faltaban. En el puente siguen siendo cuarenta y tres.','','lamps'],[7,'Le compré a Voltio una planta de verdad. Se me está muriendo un poco.','f'],[4,'Alba las regaba de más. Trae, te enseño.','f','lamps']],1,{fin:3},'mika&verdad']]}]}];
+const HI={c:0,i:0,l:null,k:0,lose:0,done:null,cur:[-1,-1],in:[0,0],ft:-99,shk:0};
+const FL=()=>sv.fl||(sv.fl={}),need=q=>!q||q.split('&').every(k=>k[0]=='!'?!FL()[k.slice(1)]:!!FL()[k]);
+const goal=()=>{const r=G.ru;return{win:'Gana la pelea',fall:'Pelea hasta donde puedas',time:G.ph=='intro'?'Resiste '+r.n+' segundos':'Resiste',block:'Cubre golpes '+min(G.cnt,r.n)+'/'+r.n,combo:'Combo '+min(G.cnt,r.n)+'/'+r.n,power:'Acierta poderes '+min(G.cnt,r.n)+'/'+r.n}[r.k]};
 const TIP={win:'Cubre sus golpes y responde cuando falle.',time:'No hace falta pegarle: aléjate, salta y cubre.',block:'Mantén Cubrir cuando se acerque. Las barridas se cubren con Abajo + Cubrir.',combo:'Toca Puño, Puño, Puño. Cada toque, cuando conecte el anterior.',power:'Usa Poder solo, con Adelante o con Abajo. Espera un momento entre uno y otro.'};
-function caps(){const top=min(sv.cap||0,STORY.length),on=sv.hs&&sv.hs[1]>0;$('clist').innerHTML=(on?`<button class="btn a" data-r="1">Continuar: ${STORY[sv.hs[0]].t}</button>`:'')+STORY.map((c,i)=>`<button class="cap" data-c="${i}" ${i>top?'disabled':''}>${i+1}. ${c.t}<span>${i>top?'Termina el capítulo anterior.':c.d}</span></button>`).join('');
- $('clist').querySelectorAll('button').forEach(b=>b.onclick=()=>{wake();S.tick();if(b.dataset.r){[HI.c,HI.i]=sv.hs}else{HI.c=+b.dataset.c;HI.i=0}HI.lose=0;scene()});show('caps')}
-function scene(){const q=STORY[HI.c].e[HI.i];sv.hs=[HI.c,HI.i];save();if(!q)return capEnd();if(q.f)return storyFight(q);G=null;f=[];ents=[];parts=[];cam=0;paused=true;mus=0;
- if(q.q)panel(q.q,q.p,q.o.map(o=>[o[0],()=>{if(!o[2])return next();HI.c2=[5,o[3]?4:-1];talk(o[2],HI.c2,o[3]?next:scene)},0]),q.o.map(o=>[o[0],o[1]]));else{buildStage(q.s);talk(q.l,q.c,next)}}
+const ENDS=['','La deuda','La nueva guardiana','Una sola cuerda'];
+function caps(){const top=min(sv.cap2||0,STORY.length),on=sv.hs2&&sv.hs2[1]>0,seen=sv.ends||[];$('clist').innerHTML=(on?`<button class="btn a" data-r="1">Continuar: ${STORY[sv.hs2[0]].t}</button>`:'')+STORY.map((c,i)=>`<button class="cap" data-c="${i}" ${i>top?'disabled':''}>${i+1}. ${c.t}<span>${i>top?'Termina el capítulo anterior.':c.d}</span></button>`).join('')+(seen.length?`<p>Finales vistos: ${seen.length} de 3 (${seen.map(i=>ENDS[i]).join(', ')}).</p>`:'');
+ $('clist').querySelectorAll('button').forEach(b=>b.onclick=()=>{wake();S.tick();if(b.dataset.r){[HI.c,HI.i]=sv.hs2}else{HI.c=+b.dataset.c;HI.i=0}HI.lose=0;scene()});show('caps')}
+const stgOf=q=>q.w=='storm'&&q.s==4?9:q.w=='dawn'?8:q.s;
+function scene(){const E=STORY[HI.c].e;while(E[HI.i]&&!need(E[HI.i].if))HI.i++;const q=E[HI.i];sv.hs2=[HI.c,HI.i];save();if(!q)return capEnd();if(q.f)return storyFight(q);G=null;f=[];ents=[];parts=[];cam=0;paused=true;mus=q.m||2;WX=q.w||'';YG=!!q.y;
+ if(q.q){buildStage(stgOf(q));const os=q.o.filter(o=>need(o[5]));panel(q.q,q.p+(q.end&&os.length<q.o.length?' (Hay otra salida, pero depende de en quién confiaste antes.)':''),os.map(o=>[o[0],()=>{if(o[3]){Object.assign(FL(),o[4]||{});save()}o[2]?talk(o[2],q.c,o[3]?next:scene):next()},0]),os.map(o=>[o[0],o[1]]))}else{buildStage(stgOf(q));talk(q.l,q.c,next)}}
 function next(){HI.i++;HI.lose=0;scene()}
-function talk(l,c,done){Object.assign(HI,{l,cast:c,k:0,done});line();show('talk')}
-function line(){const[w,t]=HI.l[HI.k];$('tn').textContent=w===N?'':w>=0?F[w].n:w;$('tn').hidden=w===N;$('tt').textContent=t}
+function talk(l,c,done){Object.assign(HI,{l,cur:c.slice(),in:[tick,tick],k:0,done});line();show('talk')}
+function line(){const[w,t,,fx]=HI.l[HI.k];if(w>=0&&!HI.cur.includes(w)){const i=HI.cur[1]<0?1:HI.cur[0]<0?0:1;HI.cur[i]=w;HI.in[i]=tick}
+ for(const x of(fx||'').split(' ')){if(x=='bell')bell(.5);if(x=='shake'){HI.shk=14;S.boom()}if(x=='flash'){HI.ft=tick;S.boom()}if(x=='empty')HI.cur=[-1,-1];if(x=='out0')HI.cur[0]=-1;if(x=='out1')HI.cur[1]=-1;if(x=='lamps'){WX='lamps';mus=2;buildStage(6);HI.cur=w>=0?HI.cur:[-1,-1]}}
+ $('tn').textContent=w===N?'':w>=0?F[w].n:w;$('tn').hidden=w===N;$('tt').textContent=t;$('tt').style.fontStyle=w===N?'italic':''}
 function tap2(){if(!HI.l)return;S.tick();if(++HI.k<HI.l.length)line();else talkEnd()}
 function talkEnd(){const d=HI.done;HI.l=null;if(d)d()}
-function drawTalk(){if(!HI.l)return;const w=HI.l[HI.k][0],land=W>H?1:0,y=land?-4:-vh*.3,dx=min(vw*.25,150),c=HI.cast.slice();if(w>=0&&!c.includes(w))c[1]=w;const act=w===N?-1:c.indexOf(w),one=(i,z)=>{if(!(c[i]>=0))return;const u=sin(tick*.13),z2=max(0,sin(tick*.071)),p=i==act?[0,64+sin(tick*.07)*1.5,.07+z2*.05,30+u*9,6-z2*34+u*5,-8,22-z2*8,13,0,-13,0]:[0,64+sin(tick*.055+2)*1.4,-.05,12,22,2,26,12,0,-12,0];BL=(tick+c[i]*41)%170<7;X.save();X.translate((i?dx:-dx),y);X.scale((i?-1:1)*z,z);body(X,c[i],p,tick);BL=false;X.restore()};
- [0,1].forEach(i=>i!=act&&one(i,1.15));X.fillStyle='#1d071099';if(act>=0){X.fillRect(-vw,-vh*2,vw*2,vh*3);one(act,1.45)}}
-function storyFight(q){begin('H',q.f[0],q.f[1],null,q.s);const r=G.ru=q.ru;G.cnt=0;if(r.hp)f[0].hp=r.hp;if(r.me)f[0].me=r.me;if(r.fme)f[1].me=r.fme;if(r.k=='time')G.clock=r.n}
-function storyEnd(w){const q=STORY[HI.c].e[HI.i];if(!w)return next();HI.lose++;panel('Casi',TIP[q.ru.k],[['Otra vez',()=>storyFight(q),1],...(HI.lose>1?[['Seguir la historia',next]]:[]),['Salir',home]],moves(q.f[0]))}
-function capEnd(){const last=HI.c==STORY.length-1;sv.cap=max(sv.cap||0,HI.c+1);sv.hs=null;const nw=last&&!sv.boss;if(last)sv.boss=true;save();bell();
- if(last)panel('Fin','Gracias por subir la torre con Kaede.'+(nw?' Ahora puedes jugar con Campanero.':'')+' Repite el último capítulo para ver el otro final.',[['Volver al inicio',home,1],['Capítulos',()=>{home();caps()}]]);
- else panel('Capítulo '+(HI.c+1)+' terminado','Sigue: '+STORY[HI.c+1].t+'.',[['Siguiente capítulo',()=>{HI.c++;HI.i=0;scene()},1],['Salir',home]])}
+/* gestos de conversación según el ánimo */
+function moodPose(m,on){const t=tick,u=sin(t*.13),z=max(0,sin(t*.071)),b=sin(t*.06)*1.4;
+ if(!on)return m=='l'||m=='s'?[0,60+b,.22,8,38,0,40,11,0,-11,0]:[0,64+b,-.04,12,22,2,26,12,0,-12,0];
+ return{s:[0,60+b,.24,10,34+u*2,-4,38,11,0,-11,0],l:[0,57+b+abs(sin(t*.3))*1.5,.34,18,-12+u*2,10,2,10,0,-10,0],e:[4,60+b,.26,36+u*6,4-z*22,-16,20+u*3,20,0,-18,0],o:[-6,64+b,-.24,24,-14+u*2,8,-4,16,0,-16,0],f:[0,65+b,-.04,26+u*5,10-z*16,-10,22,12,0,-12,0]}[m]||[0,64+b,.07+z*.05,30+u*9,6-z*34+u*5,-8,22-z*8,13,0,-13,0]}
+function drawTalk(){if(!HI.l)return;const[w,,m]=HI.l[HI.k],y=W>H?-4:-vh*.3,dx=min(vw*.25,150),c=HI.cur,act=w===N?-1:c.indexOf(w);if(HI.shk>.3&&!calm)X.translate((R()-.5)*HI.shk,(R()-.5)*HI.shk);HI.shk*=.93;
+ const one=(i,z)=>{if(!(c[i]>=0))return;const k=clamp((tick-HI.in[i])/16,0,1),off=(1-k)**2*120;X.save();X.translate((i?1:-1)*(dx+off),y);X.scale((i?-1:1)*z,z);BL=(tick+c[i]*41)%170<7;MOOD=i==act?m||'':m=='s'||m=='l'?'s':'';body(X,c[i],moodPose(MOOD,i==act),tick);BL=false;MOOD='';X.restore()};
+ [0,1].forEach(i=>i!=act&&one(i,1.15));if(act>=0){X.fillStyle='#1d071099';X.fillRect(-vw,-vh*2,vw*2,vh*3);one(act,1.45)}
+ weather();const g=1-(tick-HI.ft)/26;if(g>0&&g<=1){X.globalAlpha=calm?g*.25:g*.8;X.fillStyle='#fff';X.fillRect(-vw,-vh*2,vw*2,vh*3);X.globalAlpha=1}}
+/* clima: tormenta o faroles de despedida; solo dibuja */
+function weather(){if(!WX)return;const x0=cam-vw/2-30,w=vw+60,t=tick;if(WX=='storm'){X.fillStyle='#0b122e';X.globalAlpha=.16;X.fillRect(x0,-vh*2,w,vh*3);if(!calm&&t%310<7){X.globalAlpha=.3-t%310*.04;X.fillStyle='#dfe8ff';X.fillRect(x0,-vh*2,w,vh*3)}X.globalAlpha=.55;X.strokeStyle='#cfe4ff';X.lineWidth=2;X.beginPath();for(let i=0;i<46;i++){const x=x0+((i*97-t*7)%w+w)%w,y=-vh+((i*61+t*17)%(vh*1.25));X.moveTo(x,y);X.lineTo(x-11,y+26)}X.stroke();X.globalAlpha=1}
+ if(WX=='lamps'){X.fillStyle='#0b122e';X.globalAlpha=.3;X.fillRect(x0,-vh*2,w,vh*3);for(let i=0;i<15;i++){const g=(t*.35+i*71)%(vh*1.1),x=x0+(i*83)%w+sin(t*.012+i)*14;X.globalAlpha=.16;ci(x,20-g,30,'#ffb347');X.globalAlpha=clamp(1.15-g/vh,.15,.9);paper(x,20-g,.5+i%3*.16)}X.globalAlpha=1}}
+function storyFight(q){begin('H',q.f[0],q.f[1],null,stgOf(q));const r=G.ru=q.ru;G.cnt=0;G.mu=mus=q.m||(r.k=='fall'?3:1);WX=q.w||'';YG=!!q.y;if(r.hp)f[0].hp=r.hp;if(r.fhp)f[1].hp=r.fhp;if(r.me)f[0].me=r.me;if(r.fme)f[1].me=r.fme;if(r.aid){f[0].me=FL().mika?100:30;f[1].hp=FL().verdad?85:100}if(r.k=='time')G.clock=r.n;if(r.k=='fall')G.clock=45}
+function storyEnd(w){const q=STORY[HI.c].e[HI.i];if(!w||q.ru.k=='fall')return next();HI.lose++;panel('Casi',TIP[q.ru.k],[['Otra vez',()=>storyFight(q),1],...(HI.lose>1?[['Seguir la historia',next]]:[]),['Salir',home]],moves(q.f[0]))}
+function capEnd(){const last=HI.c==STORY.length-1;sv.cap2=max(sv.cap2||0,HI.c+1);sv.hs2=null;const nw=last&&!sv.boss,en=FL().fin||1;if(last){sv.boss=true;sv.ends=[...new Set([...(sv.ends||[]),en])].sort()}save();if(last)bell();
+ if(last)panel(ENDS[en],'Final '+en+' de 3. '+(nw?'Ahora puedes jugar con Campanero. ':'')+(en==3?'Gracias por quedarte hasta el final.':'Si decides otra cosa en los capítulos 5, 6 y 9, la historia termina distinto.'),[['Volver al inicio',home,1],['Capítulos',()=>{home();caps()}]]);
+ else{WX='';panel(STORY[HI.c].t,'Fin del capítulo '+(HI.c+1)+'. Sigue: '+STORY[HI.c+1].t+'.',[['Siguiente capítulo',()=>{HI.c++;HI.i=0;scene()},1],['Salir',home]])}}
 $('bH').onclick=()=>{wake();caps()};$('cBack').onclick=()=>show('title');$('talk').onclick=e=>{if(e.target.id!='tSkip')tap2()};$('tSkip').onclick=talkEnd;
 /* ---------- entradas ----------
    Antes de cada pelea los dos entran a su manera y se cruzan dos frases según su historia. Clave: ids de menor a mayor.
@@ -616,9 +677,9 @@ const DUO={
  '3-4':[3,'Renuncio. Y me llevo la escoba.','Te falta un mes. Te lo descuento a golpes.'],
  '3-5':[5,'Subí esa torre por ti, Voltio.','Entonces no me voy a contener. Sería una falta de respeto.'],
  '3-6':[3,'Le pongo luz eléctrica al puente, gratis.','¿Y qué haría yo todas las noches, muchacho?'],
- '3-7':[3,'¿Todavía te duelen las manos?','Solo cuando no toco. Cuida las tuyas.'],
+ '3-7':[3,'¿Cómo están mis plantas, Mika?','Siguen de plástico. Siguen perfectas.'],
  '4-5':[4,'Otra vez tú, cartera. ¿Qué me traes?','Lo mismo que la última vez, pero certificado.'],
- '4-6':[4,'Todos estos años te esperé, viejo.','Yo también. Pero sentado, que es más cómodo.'],
+ '4-6':[4,'Diez años sin una sola carta, viejo.','Te escribí todas. No me animé a mandar ninguna.'],
  '4-7':[4,'La cuchara aprendió a hacer ruido.','Ya no toco para usted. Toco a pesar de usted.'],
  '5-6':[6,'Muéstrame lo que aprendiste. Sin guardarte nada.','Prepare las luces, maestro. Va a haber viento.'],
  '5-7':[7,'Esta vez nadie me mandó. Vine porque quiero.','Entonces esta sí cuenta, Mika.'],
@@ -722,9 +783,9 @@ const moves=id=>{const c=F[id],n=c.sn,near=[1,3,7].includes(id);return[['Golpes'
  ['Secuencias: el mismo poder con 15 % más de daño'],[n[0],'Abajo, Adelante + Puño'],[n[1],'Abajo, Adelante + Patada'],[n[2],'Abajo, Atrás + Patada'],
  ['Combos: toca el siguiente botón cuando el golpe conecte'],['Triple','Puño, Puño, Puño'],['Triple alto','Puño, Puño, Patada'],['Con '+n[0],'Puño, Puño, Poder'],['Con '+n[1],'Puño, Patada, Adelante + Poder'],...(near?[['Con '+n[2],'Puño, Puño, Abajo + Poder']]:[])]};
 const keys=()=>matchMedia('(hover:hover) and (pointer:fine)').matches?'Teclado: flechas o WASD para moverte, J puño, K patada, L poder, Espacio cubrir, I furia.':'';
-function pause(){if(!G||$('panel').classList.contains('on'))return;const on=G.mode=='O';if(!on){paused=true;mus=0}resetIn();const go=()=>{paused=false;mus=1;show('')};panel(on?'Menú':'Pausa',on?'La pelea sigue: en línea no se puede pausar.':keys(),[['Seguir',go,1],[mute?'Activar sonido':'Silenciar',b=>{mute=!mute;b.textContent=mute?'Activar sonido':'Silenciar'}],['Pantalla completa',b=>{const e=document.documentElement;try{const r=document.fullscreenElement?document.exitFullscreen():e.requestFullscreen();r&&r.catch(()=>b.remove())}catch(_){b.remove()}}],['Salir',home]],moves(ME()?G.foe:G.you))}
+function pause(){if(!G||$('panel').classList.contains('on'))return;const on=G.mode=='O';if(!on){paused=true;mus=0}resetIn();const go=()=>{paused=false;mus=G.mu||1;show('')};panel(on?'Menú':'Pausa',on?'La pelea sigue: en línea no se puede pausar.':keys(),[['Seguir',go,1],[mute?'Activar sonido':'Silenciar',b=>{mute=!mute;b.textContent=mute?'Activar sonido':'Silenciar'}],['Pantalla completa',b=>{const e=document.documentElement;try{const r=document.fullscreenElement?document.exitFullscreen():e.requestFullscreen();r&&r.catch(()=>b.remove())}catch(_){b.remove()}}],['Salir',home]],moves(ME()?G.foe:G.you))}
 $('pauseB').onclick=pause;cv.addEventListener('pointerdown',()=>{if(G&&G.ph=='entry'){wake();fire('p')}});
-function home(){netLeave();G=null;f=[mk(0,0),mk(1,1)];ents=[];parts=[];cam=0;paused=true;mus=0;G=null;demo();show('title')}
+function home(){netLeave();WX='';YG=false;G=null;f=[mk(0,0),mk(1,1)];ents=[];parts=[];cam=0;paused=true;mus=0;G=null;demo();show('title')}
 function demo(){buildStage(4);f=[];}
 let mode,sel,foe,stg;
 function pick(m){mode=m;sel=F[sv.you]&&(sv.you!=4||sv.boss)?sv.you:0;foe=null;stg=0;cards();show('pick')}
@@ -743,6 +804,6 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.clau
 if(!far)home();
 roomHash();addEventListener('hashchange',roomHash);
 requestAnimationFrame(t=>{last=t;loop(t)});
-window.juego={STORY,HI,DUO,scene,storyFight,F,think,sv,get NET(){return NET},get G(){return G},get f(){return f},step,press,In,begin,get parts(){return parts},M,startFin};
+window.juego={STORY,HI,DUO,talk,FL,need,scene,storyFight,F,think,sv,get NET(){return NET},get G(){return G},get f(){return f},step,press,In,begin,get parts(){return parts},M,startFin};
 }
 </script></body></html>
